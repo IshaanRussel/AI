@@ -1,0 +1,3890 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Chat Studio — Bring your own API key</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.28.4/babel.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@19.2.6",
+          "react/jsx-runtime": "https://esm.sh/react@19.2.6/jsx-runtime",
+          "react-dom/client": "https://esm.sh/react-dom@19.2.6/client?deps=react@19.2.6",
+          "clsx": "https://esm.sh/clsx@2.1.1",
+          "tailwind-merge": "https://esm.sh/tailwind-merge@3.4.0",
+          "lucide-react": "https://esm.sh/lucide-react@1.89.0?deps=react@19.2.6",
+          "highlight.js/lib/common": "https://esm.sh/highlight.js@11.12.0/lib/common",
+          "react-markdown": "https://esm.sh/react-markdown@10.1.0?deps=react@19.2.6",
+          "remark-gfm": "https://esm.sh/remark-gfm@4.0.1",
+          "jszip": "https://esm.sh/jszip@3.10.2"
+        }
+      }
+    </script>
+    <style>
+      :root {
+        --c-bg: #151619;
+        --c-panel: #1b1c20;
+        --c-surface: #232529;
+        --c-hover: #2b2d33;
+        --c-line: #2e3036;
+        --c-fg: #e8e9ec;
+        --c-muted: #9396a1;
+        --c-accent: #e0805a;
+        --c-accent-fg: #1a0e08;
+        --c-code: #101114;
+        --c-codehead: #1a1b1f;
+        --c-danger: #f0626b;
+        --c-ok: #4cc38a;
+
+        --h-keyword: #ff7b72;
+        --h-string: #a5d6ff;
+        --h-title: #d2a8ff;
+        --h-number: #79c0ff;
+        --h-comment: #7d8590;
+        --h-builtin: #ffa657;
+        --h-tag: #7ee787;
+        --f-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --f-mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+        color-scheme: dark;
+      }
+
+      html.light {
+        --c-bg: #faf9f7;
+        --c-panel: #f3f1ed;
+        --c-surface: #ebe8e2;
+        --c-hover: #e3dfd8;
+        --c-line: #dcd8d0;
+        --c-fg: #26231f;
+        --c-muted: #77726a;
+        --c-accent: #c4572e;
+        --c-accent-fg: #ffffff;
+        --c-code: #f6f4f0;
+        --c-codehead: #ebe8e2;
+        --c-danger: #d03a44;
+        --c-ok: #1f8f5b;
+
+        --h-keyword: #cf222e;
+        --h-string: #0a3069;
+        --h-title: #8250df;
+        --h-number: #0550ae;
+        --h-comment: #6e7781;
+        --h-builtin: #953800;
+        --h-tag: #116329;
+        color-scheme: light;
+      }
+
+      html,
+      body,
+      #root {
+        height: 100%;
+      }
+
+      body {
+        background: var(--c-bg);
+        color: var(--c-fg);
+        font-family: var(--f-sans);
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--c-line) transparent;
+      }
+
+      ::selection {
+        background: color-mix(in srgb, var(--c-accent) 35%, transparent);
+      }
+
+      .hljs-keyword,
+      .hljs-selector-tag,
+      .hljs-doctag,
+      .hljs-type,
+      .hljs-meta .hljs-keyword {
+        color: var(--h-keyword);
+      }
+      .hljs-string,
+      .hljs-regexp,
+      .hljs-meta .hljs-string,
+      .hljs-selector-attr {
+        color: var(--h-string);
+      }
+      .hljs-title,
+      .hljs-title.function_,
+      .hljs-title.class_,
+      .hljs-section {
+        color: var(--h-title);
+      }
+      .hljs-number,
+      .hljs-literal,
+      .hljs-attr,
+      .hljs-attribute,
+      .hljs-symbol,
+      .hljs-bullet,
+      .hljs-selector-class,
+      .hljs-selector-id {
+        color: var(--h-number);
+      }
+      .hljs-comment,
+      .hljs-quote {
+        color: var(--h-comment);
+        font-style: italic;
+      }
+      .hljs-built_in,
+      .hljs-variable,
+      .hljs-template-variable,
+      .hljs-params,
+      .hljs-meta {
+        color: var(--h-builtin);
+      }
+      .hljs-name,
+      .hljs-tag {
+        color: var(--h-tag);
+      }
+      .hljs-addition {
+        color: var(--h-tag);
+      }
+      .hljs-deletion {
+        color: var(--h-keyword);
+      }
+
+      .md {
+        line-height: 1.7;
+        font-size: 0.95rem;
+        overflow-wrap: anywhere;
+      }
+      .md > *:first-child {
+        margin-top: 0;
+      }
+      .md > *:last-child {
+        margin-bottom: 0;
+      }
+      .md p {
+        margin: 0.75em 0;
+      }
+      .md h1,
+      .md h2,
+      .md h3,
+      .md h4 {
+        font-weight: 650;
+        line-height: 1.3;
+        margin: 1.4em 0 0.5em;
+      }
+      .md h1 {
+        font-size: 1.5rem;
+      }
+      .md h2 {
+        font-size: 1.25rem;
+      }
+      .md h3 {
+        font-size: 1.08rem;
+      }
+      .md ul,
+      .md ol {
+        margin: 0.75em 0;
+        padding-left: 1.5em;
+      }
+      .md ul {
+        list-style: disc;
+      }
+      .md ol {
+        list-style: decimal;
+      }
+      .md li {
+        margin: 0.25em 0;
+      }
+      .md li::marker {
+        color: var(--c-muted);
+      }
+      .md a {
+        color: var(--c-accent);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .md blockquote {
+        border-left: 3px solid var(--c-line);
+        padding: 0.1em 1em;
+        color: var(--c-muted);
+        margin: 0.9em 0;
+      }
+      .md hr {
+        border: 0;
+        border-top: 1px solid var(--c-line);
+        margin: 1.5em 0;
+      }
+      .md :not(pre) > code {
+        background: var(--c-surface);
+        border: 1px solid var(--c-line);
+        border-radius: 6px;
+        padding: 0.1em 0.4em;
+        font-size: 0.85em;
+        font-family: var(--f-mono);
+      }
+      .md table {
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        width: 100%;
+      }
+      .md th,
+      .md td {
+        border: 1px solid var(--c-line);
+        padding: 0.5em 0.8em;
+        text-align: left;
+      }
+      .md th {
+        background: var(--c-surface);
+        font-weight: 600;
+      }
+      .md img {
+        max-width: 100%;
+        border-radius: 8px;
+      }
+      .md input[type="checkbox"] {
+        margin-right: 0.4em;
+      }
+
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      .caret::after {
+        content: "";
+        display: inline-block;
+        width: 0.5em;
+        height: 1em;
+        margin-left: 2px;
+        vertical-align: text-bottom;
+        background: var(--c-accent);
+        border-radius: 2px;
+        animation: blink 1s steps(1) infinite;
+      }
+
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: translateY(6px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .pop {
+        animation: pop 0.16s ease-out;
+      }
+
+      @keyframes dots {
+        0%,
+        80%,
+        100% {
+          opacity: 0.25;
+          transform: scale(0.8);
+        }
+        40% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--c-muted);
+        animation: dots 1.2s infinite;
+      }
+    </style>
+    <style type="text/tailwindcss">
+      @theme inline {
+        --color-bg: var(--c-bg);
+        --color-panel: var(--c-panel);
+        --color-surface: var(--c-surface);
+        --color-hover: var(--c-hover);
+        --color-line: var(--c-line);
+        --color-fg: var(--c-fg);
+        --color-muted: var(--c-muted);
+        --color-accent: var(--c-accent);
+        --color-accent-fg: var(--c-accent-fg);
+        --color-code: var(--c-code);
+        --color-codehead: var(--c-codehead);
+        --color-danger: var(--c-danger);
+        --color-ok: var(--c-ok);
+        --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --font-mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script>
+      window.__MODULES__ = {};
+      window.__CACHE__ = {};
+      window.defineModule = function (name, fn) {
+        window.__MODULES__[name] = fn;
+      };
+      window.requireModule = function (from, spec) {
+        if (spec === "react") return React;
+        if (spec === "react/jsx-runtime") return ReactJSXRuntime;
+        if (spec === "react-dom/client") return ReactDOMClient;
+        if (spec === "clsx") return ClsxPkg;
+        if (spec === "tailwind-merge") return TwMergePkg;
+        if (spec === "lucide-react") return LucidePkg;
+        if (spec === "highlight.js/lib/common") return HljsCommonPkg;
+        if (spec === "react-markdown") return ReactMarkdownPkg;
+        if (spec === "remark-gfm") return RemarkGfmPkg;
+        if (spec === "jszip") return JSZipPkg;
+
+        const baseDir = from.includes("/") ? from.slice(0, from.lastIndexOf("/")) : "";
+        const parts = (baseDir ? baseDir + "/" + spec : spec).split("/");
+        const norm = [];
+        for (const p of parts) {
+          if (!p || p === ".") continue;
+          if (p === "..") norm.pop();
+          else norm.push(p);
+        }
+        const resolved = norm.join("/").replace(/\.(tsx|ts|jsx|js)$/, "");
+        if (window.__CACHE__[resolved]) return window.__CACHE__[resolved];
+        const fn = window.__MODULES__[resolved];
+        if (!fn) throw new Error("Module not found: " + spec + " (resolved: " + resolved + ")");
+        const exports = {};
+        window.__CACHE__[resolved] = exports;
+        fn(function (s) { return window.requireModule(resolved, s); }, exports, { exports });
+        return exports;
+      };
+    </script>
+
+    <script type="module">
+      import * as React from "react";
+      import * as ReactJSXRuntime from "react/jsx-runtime";
+      import * as ReactDOMClient from "react-dom/client";
+      import * as ClsxPkg from "clsx";
+      import * as TwMergePkg from "tailwind-merge";
+      import * as LucidePkg from "lucide-react";
+      import HljsCommonPkg from "highlight.js/lib/common";
+      import ReactMarkdownPkg from "react-markdown";
+      import RemarkGfmPkg from "remark-gfm";
+      import JSZipPkg from "jszip";
+
+      window.React = React;
+      window.ReactJSXRuntime = ReactJSXRuntime;
+      window.ReactDOMClient = ReactDOMClient;
+      window.ClsxPkg = ClsxPkg;
+      window.TwMergePkg = TwMergePkg;
+      window.LucidePkg = LucidePkg;
+      window.HljsCommonPkg = { default: HljsCommonPkg, ...HljsCommonPkg };
+      window.ReactMarkdownPkg = { default: ReactMarkdownPkg, ...ReactMarkdownPkg };
+      window.RemarkGfmPkg = { default: RemarkGfmPkg, ...RemarkGfmPkg };
+      window.JSZipPkg = { default: JSZipPkg, ...JSZipPkg };
+
+      const sources = {
+        "src/types": document.getElementById("mod-types").textContent,
+        "src/utils/cn": document.getElementById("mod-cn").textContent,
+        "src/lib/toast": document.getElementById("mod-toast").textContent,
+        "src/lib/utils": document.getElementById("mod-utils").textContent,
+        "src/lib/db": document.getElementById("mod-db").textContent,
+        "src/lib/settings": document.getElementById("mod-settings").textContent,
+        "src/lib/sandbox": document.getElementById("mod-sandbox").textContent,
+        "src/lib/workspace": document.getElementById("mod-workspace").textContent,
+        "src/lib/tools": document.getElementById("mod-tools").textContent,
+        "src/lib/providers": document.getElementById("mod-providers").textContent,
+        "src/lib/context": document.getElementById("mod-context").textContent,
+        "src/components/Toaster": document.getElementById("mod-toaster").textContent,
+        "src/components/CodeBlock": document.getElementById("mod-codeblock").textContent,
+        "src/components/Markdown": document.getElementById("mod-markdown").textContent,
+        "src/components/ToolCard": document.getElementById("mod-toolcard").textContent,
+        "src/components/MessageView": document.getElementById("mod-messageview").textContent,
+        "src/components/ModelPicker": document.getElementById("mod-modelpicker").textContent,
+        "src/components/PreviewPanel": document.getElementById("mod-previewpanel").textContent,
+        "src/components/WorkspacePanel": document.getElementById("mod-workspacepanel").textContent,
+        "src/components/SettingsModal": document.getElementById("mod-settingsmodal").textContent,
+        "src/components/Sidebar": document.getElementById("mod-sidebar").textContent,
+        "src/components/Composer": document.getElementById("mod-composer").textContent,
+        "src/App": document.getElementById("mod-app").textContent,
+        "src/main": document.getElementById("mod-main").textContent,
+      };
+
+      for (const [name, code] of Object.entries(sources)) {
+        const transformed = Babel.transform(code, {
+          presets: [["typescript", { isTSX: true, allExtensions: true }], ["react", { runtime: "automatic" }]],
+          plugins: [
+            function rewriteImports({ types: t }) {
+              return {
+                visitor: {
+                  ImportDeclaration(path) {
+                    const spec = path.node.source.value;
+                    // build a fresh node each time instead of sharing one AST node between several places
+                    const req = () =>
+                      t.callExpression(t.identifier("requireModule"), [t.stringLiteral(name), t.stringLiteral(spec)]);
+                    const decls = [];
+                    for (const s of path.node.specifiers) {
+                      if (s.type === "ImportDefaultSpecifier") {
+                        decls.push(
+                          t.variableDeclarator(
+                            s.local,
+                            t.logicalExpression("??", t.memberExpression(req(), t.identifier("default")), req())
+                          )
+                        );
+                      } else if (s.type === "ImportNamespaceSpecifier") {
+                        decls.push(t.variableDeclarator(s.local, req()));
+                      } else if (s.type === "ImportSpecifier") {
+                        const importedName = s.imported.type === "Identifier" ? s.imported.name : s.imported.value;
+                        decls.push(t.variableDeclarator(s.local, t.memberExpression(req(), t.identifier(importedName))));
+                      }
+                    }
+                    if (decls.length) path.replaceWith(t.variableDeclaration("const", decls));
+                    else path.remove();
+                  },
+                },
+              };
+            },
+            "transform-modules-commonjs",
+          ],
+          filename: name + ".tsx",
+        }).code;
+
+        const wrapped = new Function(
+          `window.defineModule(${JSON.stringify(name)}, function(require, exports, module) { ${transformed} });`
+        );
+        wrapped();
+      }
+
+      window.requireModule("", "./src/main");
+    </script>
+
+    <script type="text/plain" id="mod-types">
+export type ProviderId = "openai" | "anthropic" | "gemini" | "openrouter" | "custom";
+
+export interface Attachment {
+  id: string;
+  name: string;
+  kind: "image" | "text";
+  mime: string;
+  /** data URL for images, raw text for text files */
+  data: string;
+}
+
+export interface ToolRun {
+  name: string;
+  path?: string;
+  status: "queued" | "pending" | "running" | "done" | "error" | "denied";
+  result?: string;
+}
+
+export interface Message {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  attachments?: Attachment[];
+  toolRuns?: ToolRun[];
+  /** hidden user message carrying tool output back to the model */
+  toolResult?: boolean;
+  createdAt: number;
+  model?: string;
+  provider?: ProviderId;
+  error?: string;
+  stopped?: boolean;
+}
+
+export interface Chat {
+  id: string;
+  title: string;
+  messages: Message[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface Settings {
+  provider: ProviderId;
+  models: Record<ProviderId, string>;
+  modelLists: Partial<Record<ProviderId, string[]>>;
+  keys: Record<ProviderId, string>;
+  persistKeys: boolean;
+  customBaseUrl: string;
+  systemPrompt: string;
+  temperature: number | null;
+  maxTokens: number | null;
+  toolsEnabled: boolean;
+  autoApprove: boolean;
+  maxToolSteps: number;
+  theme: "dark" | "light";
+}
+    </script>
+
+    <script type="text/plain" id="mod-cn">
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+    </script>
+
+    <script type="text/plain" id="mod-toast">
+export interface ToastItem {
+  id: number;
+  text: string;
+  kind: "info" | "error";
+}
+
+type Listener = (t: ToastItem) => void;
+const listeners = new Set<Listener>();
+let counter = 0;
+
+export function subscribeToasts(fn: Listener) {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+
+export function toast(text: string, kind: "info" | "error" = "info") {
+  const item = { id: ++counter, text, kind };
+  listeners.forEach((l) => l(item));
+}
+    </script>
+
+    <script type="text/plain" id="mod-utils">
+import { toast } from "./toast";
+
+export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+export async function copyText(text: string, message = "Copied to clipboard") {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+    } catch {
+      /* ignore */
+    }
+    ta.remove();
+  }
+  toast(message);
+}
+
+export function downloadFile(name: string, content: string | Blob, mime = "text/plain") {
+  const blob = content instanceof Blob ? content : new Blob([content], { type: mime + ";charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+export const LANG_EXT: Record<string, string> = {
+  javascript: "js", js: "js", jsx: "jsx", typescript: "ts", ts: "ts", tsx: "tsx",
+  python: "py", py: "py", html: "html", xml: "xml", svg: "svg", css: "css", scss: "scss",
+  json: "json", yaml: "yml", yml: "yml", toml: "toml", markdown: "md", md: "md",
+  bash: "sh", sh: "sh", shell: "sh", zsh: "sh", powershell: "ps1", sql: "sql",
+  java: "java", kotlin: "kt", swift: "swift", c: "c", cpp: "cpp", "c++": "cpp", csharp: "cs",
+  cs: "cs", go: "go", rust: "rs", rs: "rs", ruby: "rb", php: "php", lua: "lua", r: "r",
+  dart: "dart", vue: "vue", svelte: "svelte", dockerfile: "Dockerfile", makefile: "Makefile",
+  diff: "diff", ini: "ini", graphql: "graphql", text: "txt", plaintext: "txt", csv: "csv",
+};
+
+export const EXT_LANG: Record<string, string> = {
+  js: "javascript", mjs: "javascript", jsx: "jsx", ts: "typescript", tsx: "tsx", py: "python",
+  html: "html", htm: "html", css: "css", scss: "scss", json: "json", md: "markdown", yml: "yaml",
+  yaml: "yaml", sh: "bash", sql: "sql", java: "java", kt: "kotlin", swift: "swift", c: "c",
+  cpp: "cpp", cs: "csharp", go: "go", rs: "rust", rb: "ruby", php: "php", xml: "xml", svg: "xml",
+  vue: "xml", lua: "lua", toml: "ini", ini: "ini", txt: "plaintext",
+};
+
+export function langFromPath(path: string) {
+  const ext = path.split(".").pop()?.toLowerCase() ?? "";
+  return EXT_LANG[ext] ?? "plaintext";
+}
+
+export function guessFilename(code: string, lang: string): string {
+  const first = code.split("\n", 1)[0] ?? "";
+  const m = first.match(/^\s*(?:\/\/|#|<!--|\/\*|--)\s*(?:file(?:name)?:\s*)?([\w\-./]+\.\w{1,6})\b/i);
+  if (m) return m[1].split("/").pop()!;
+  const l = (lang || "text").toLowerCase();
+  if (l === "html") return "index.html";
+  const ext = LANG_EXT[l] ?? (l.match(/^\w{1,6}$/) ? l : "txt");
+  if (ext === "Dockerfile" || ext === "Makefile") return ext;
+  return `snippet.${ext}`;
+}
+
+export function formatBytes(n: number) {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+}
+
+export function readFileAsDataURL(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result as string);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(file);
+  });
+}
+    </script>
+
+    <script type="text/plain" id="mod-db">
+const DB_NAME = "ai-chat-db";
+const STORE = "kv";
+
+function open(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function idbGet<T>(key: string): Promise<T | undefined> {
+  try {
+    const db = await open();
+    return await new Promise<T | undefined>((resolve, reject) => {
+      const req = db.transaction(STORE).objectStore(STORE).get(key);
+      req.onsuccess = () => resolve(req.result as T | undefined);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return undefined;
+  }
+}
+
+export async function idbSet(key: string, value: unknown): Promise<void> {
+  try {
+    const db = await open();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    /* ignore */
+  }
+}
+
+export async function idbDel(key: string): Promise<void> {
+  try {
+    const db = await open();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    /* ignore */
+  }
+}
+    </script>
+
+    <script type="text/plain" id="mod-settings">
+import type { ProviderId, Settings } from "../types";
+
+export interface ProviderInfo {
+  id: ProviderId;
+  name: string;
+  tagline: string;
+  models: string[];
+  keyUrl: string;
+  keyPlaceholder: string;
+  needsKey: boolean;
+  baseUrl: string;
+}
+
+export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
+  openai: {
+    id: "openai",
+    name: "OpenAI",
+    tagline: "GPT & o-series",
+    models: ["gpt-4o", "gpt-4o-mini", "gpt-4.1", "gpt-4.1-mini", "o4-mini", "gpt-5"],
+    keyUrl: "https://platform.openai.com/api-keys",
+    keyPlaceholder: "sk-...",
+    needsKey: true,
+    baseUrl: "https://api.openai.com/v1",
+  },
+  anthropic: {
+    id: "anthropic",
+    name: "Anthropic",
+    tagline: "Claude",
+    models: ["claude-sonnet-4-5", "claude-opus-4-1", "claude-haiku-4-5", "claude-3-5-haiku-latest"],
+    keyUrl: "https://console.anthropic.com/settings/keys",
+    keyPlaceholder: "sk-ant-...",
+    needsKey: true,
+    baseUrl: "https://api.anthropic.com/v1",
+  },
+  gemini: {
+    id: "gemini",
+    name: "Google Gemini",
+    tagline: "Gemini",
+    models: ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.0-flash"],
+    keyUrl: "https://aistudio.google.com/apikey",
+    keyPlaceholder: "AIza...",
+    needsKey: true,
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+  },
+  openrouter: {
+    id: "openrouter",
+    name: "OpenRouter",
+    tagline: "Hundreds of models",
+    models: [
+      "openai/gpt-4o",
+      "anthropic/claude-sonnet-4.5",
+      "google/gemini-2.5-pro",
+      "deepseek/deepseek-chat",
+      "meta-llama/llama-3.3-70b-instruct",
+    ],
+    keyUrl: "https://openrouter.ai/keys",
+    keyPlaceholder: "sk-or-...",
+    needsKey: true,
+    baseUrl: "https://openrouter.ai/api/v1",
+  },
+  custom: {
+    id: "custom",
+    name: "Custom / Local",
+    tagline: "Ollama, LM Studio, any OpenAI-compatible",
+    models: ["llama3.2", "qwen2.5-coder", "mistral"],
+    keyUrl: "",
+    keyPlaceholder: "optional",
+    needsKey: false,
+    baseUrl: "http://localhost:11434/v1",
+  },
+};
+
+export const PROVIDER_ORDER: ProviderId[] = ["openai", "anthropic", "gemini", "openrouter", "custom"];
+
+export const DEFAULT_SYSTEM_PROMPT =
+  "You are a helpful, precise and friendly AI assistant. Answer clearly, use Markdown for formatting, and put code in fenced code blocks with a language tag.";
+
+const SETTINGS_KEY = "ai-chat-settings-v1";
+const KEYS_KEY = "ai-chat-keys-v1";
+
+const emptyKeys = (): Record<ProviderId, string> => ({ openai: "", anthropic: "", gemini: "", openrouter: "", custom: "" });
+
+export function defaultSettings(): Settings {
+  return {
+    provider: "openai",
+    models: {
+      openai: PROVIDERS.openai.models[0],
+      anthropic: PROVIDERS.anthropic.models[0],
+      gemini: PROVIDERS.gemini.models[0],
+      openrouter: PROVIDERS.openrouter.models[0],
+      custom: PROVIDERS.custom.models[0],
+    },
+    modelLists: {},
+    keys: emptyKeys(),
+    persistKeys: true,
+    customBaseUrl: PROVIDERS.custom.baseUrl,
+    systemPrompt: DEFAULT_SYSTEM_PROMPT,
+    temperature: null,
+    maxTokens: null,
+    toolsEnabled: true,
+    autoApprove: true,
+    maxToolSteps: 12,
+    theme: "dark",
+  };
+}
+
+export function loadSettings(): Settings {
+  const base = defaultSettings();
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      Object.assign(base, p, {
+        models: { ...base.models, ...(p.models ?? {}) },
+        keys: emptyKeys(),
+      });
+    }
+    const kRaw = localStorage.getItem(KEYS_KEY) ?? sessionStorage.getItem(KEYS_KEY);
+    if (kRaw) base.keys = { ...emptyKeys(), ...JSON.parse(kRaw) };
+  } catch {
+    /* ignore */
+  }
+  return base;
+}
+
+export function saveSettings(s: Settings) {
+  try {
+    const { keys, ...rest } = s;
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(rest));
+    const json = JSON.stringify(keys);
+    if (s.persistKeys) {
+      localStorage.setItem(KEYS_KEY, json);
+      sessionStorage.removeItem(KEYS_KEY);
+    } else {
+      localStorage.removeItem(KEYS_KEY);
+      sessionStorage.setItem(KEYS_KEY, json);
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+export function clearAllSettings() {
+  localStorage.removeItem(SETTINGS_KEY);
+  localStorage.removeItem(KEYS_KEY);
+  sessionStorage.removeItem(KEYS_KEY);
+}
+
+export function baseUrlFor(s: Settings, p: ProviderId) {
+  let url = (p === "custom" ? s.customBaseUrl : PROVIDERS[p].baseUrl).trim();
+  if (p === "custom" && url && !/^https?:\/\//i.test(url)) url = "http://" + url;
+  return url.replace(/\/+$/, "");
+}
+    </script>
+
+    <script type="text/plain" id="mod-sandbox">
+export interface RunResult {
+  output: string;
+  error?: string;
+}
+
+export function runJs(code: string, timeoutMs = 8000): Promise<RunResult> {
+  return new Promise((resolve) => {
+    const iframe = document.createElement("iframe");
+    iframe.setAttribute("sandbox", "allow-scripts");
+    iframe.style.display = "none";
+    const logs: string[] = [];
+    let finished = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const finish = (error?: string) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      window.removeEventListener("message", onMsg);
+      iframe.remove();
+      resolve({ output: logs.join("\n"), error });
+    };
+
+    const onMsg = (e: MessageEvent) => {
+      if (e.source !== iframe.contentWindow) return;
+      const d = e.data || {};
+      if (d.type === "ready") iframe.contentWindow?.postMessage({ code }, "*");
+      else if (d.type === "log") logs.push(d.text);
+      else if (d.type === "done") setTimeout(() => finish(), 120);
+      else if (d.type === "error") finish(d.text);
+    };
+
+    window.addEventListener("message", onMsg);
+    timer = setTimeout(() => finish(`Timed out after ${timeoutMs / 1000}s`), timeoutMs);
+
+    iframe.srcdoc = `<!doctype html><html><body><script>
+const fmt = (a) => { try { return typeof a === 'string' ? a : (a instanceof Error ? (a.stack || String(a)) : (a === undefined ? 'undefined' : JSON.stringify(a, null, 2))); } catch (e) { return String(a); } };
+['log','info','debug','warn','error'].forEach((k) => {
+  console[k] = (...args) => parent.postMessage({ type: 'log', text: (k === 'warn' || k === 'error' ? '[' + k + '] ' : '') + args.map(fmt).join(' ') }, '*');
+});
+addEventListener('error', (e) => parent.postMessage({ type: 'log', text: '[uncaught] ' + e.message }, '*'));
+addEventListener('message', async (e) => {
+  try {
+    const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+    const r = await new AsyncFunction(e.data.code)();
+    if (r !== undefined) console.log('=> ' + fmt(r));
+    parent.postMessage({ type: 'done' }, '*');
+  } catch (err) {
+    parent.postMessage({ type: 'error', text: String((err && err.stack) || err) }, '*');
+  }
+});
+parent.postMessage({ type: 'ready' }, '*');
+<\/script></body></html>`;
+    document.body.appendChild(iframe);
+  });
+}
+    </script>
+
+    <script type="text/plain" id="mod-workspace">
+import JSZip from "jszip";
+import { idbDel, idbGet, idbSet } from "./db";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Dir = any;
+
+const IGNORE = new Set(["node_modules", ".git", "dist", "build", ".next", "__pycache__", ".DS_Store", ".venv", ".idea"]);
+const MAX_FILES = 1000;
+
+export function normalizePath(p: string): string {
+  const parts = p
+    .replace(/\\/g, "/")
+    .split("/")
+    .map((s) => s.trim())
+    .filter((s) => s && s !== ".");
+  if (parts.some((s) => s === "..")) throw new Error("Paths may not contain '..'");
+  if (parts.length === 0) throw new Error("Empty path");
+  return parts.join("/");
+}
+
+export const localFsSupported = () => typeof (window as any).showDirectoryPicker === "function";
+
+class Workspace {
+  kind: "virtual" | "local" = "virtual";
+  dirName = "";
+  needsPermission = false;
+  files: string[] = [];
+  version = 0;
+  ready = false;
+
+  private vfs: Record<string, string> = {};
+  private dir: Dir | null = null;
+  private pending: Dir | null = null;
+  private listeners = new Set<() => void>();
+
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn);
+    return () => {
+      this.listeners.delete(fn);
+    };
+  };
+  getSnapshot = () => this.version;
+
+  private emit() {
+    this.version++;
+    this.listeners.forEach((l) => l());
+  }
+
+  async init() {
+    this.vfs = (await idbGet<Record<string, string>>("vfs")) ?? {};
+    const handle = await idbGet<Dir>("dirHandle");
+    if (handle) {
+      try {
+        const perm = await handle.queryPermission({ mode: "readwrite" });
+        if (perm === "granted") {
+          this.dir = handle;
+          this.kind = "local";
+          this.dirName = handle.name;
+        } else {
+          this.pending = handle;
+          this.needsPermission = true;
+          this.dirName = handle.name;
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    this.ready = true;
+    await this.refresh();
+  }
+
+  async connectLocal() {
+    const handle: Dir = await (window as any).showDirectoryPicker({ mode: "readwrite" });
+    this.dir = handle;
+    this.pending = null;
+    this.needsPermission = false;
+    this.kind = "local";
+    this.dirName = handle.name;
+    await idbSet("dirHandle", handle);
+    await this.refresh();
+  }
+
+  async reconnect() {
+    if (!this.pending) return;
+    const perm = await this.pending.requestPermission({ mode: "readwrite" });
+    if (perm !== "granted") throw new Error("Permission was not granted");
+    this.dir = this.pending;
+    this.pending = null;
+    this.needsPermission = false;
+    this.kind = "local";
+    await this.refresh();
+  }
+
+  async disconnect() {
+    this.dir = null;
+    this.pending = null;
+    this.needsPermission = false;
+    this.kind = "virtual";
+    this.dirName = "";
+    await idbDel("dirHandle");
+    await this.refresh();
+  }
+
+  async clearVirtual() {
+    this.vfs = {};
+    await idbSet("vfs", this.vfs);
+    if (this.kind === "virtual") await this.refresh();
+  }
+
+  private async walk(dir: Dir, prefix: string, depth: number, out: string[]) {
+    if (depth > 8 || out.length >= MAX_FILES) return;
+    const entries: { name: string; kind: string; handle: Dir }[] = [];
+    for await (const h of dir.values()) entries.push({ name: h.name, kind: h.kind, handle: h });
+    entries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const e of entries) {
+      if (IGNORE.has(e.name)) continue;
+      if (e.kind === "directory") await this.walk(e.handle, prefix + e.name + "/", depth + 1, out);
+      else if (out.length < MAX_FILES) out.push(prefix + e.name);
+    }
+  }
+
+  async refresh() {
+    if (this.kind === "local" && this.dir) {
+      const out: string[] = [];
+      try {
+        await this.walk(this.dir, "", 0, out);
+      } catch {
+        /* ignore */
+      }
+      this.files = out;
+    } else {
+      this.files = Object.keys(this.vfs).sort();
+    }
+    this.emit();
+  }
+
+  private async resolveLocal(path: string, create: boolean) {
+    const parts = normalizePath(path).split("/");
+    const name = parts.pop()!;
+    let d: Dir = this.dir;
+    for (const p of parts) d = await d.getDirectoryHandle(p, { create });
+    return { dir: d, name };
+  }
+
+  async exists(path: string) {
+    const p = normalizePath(path);
+    if (this.kind === "virtual") return p in this.vfs;
+    try {
+      const { dir, name } = await this.resolveLocal(p, false);
+      await dir.getFileHandle(name);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async readFile(path: string): Promise<string> {
+    const p = normalizePath(path);
+    if (this.kind === "virtual") {
+      if (!(p in this.vfs)) throw new Error(`File not found: ${p}`);
+      return this.vfs[p];
+    }
+    try {
+      const { dir, name } = await this.resolveLocal(p, false);
+      const fh = await dir.getFileHandle(name);
+      return await (await fh.getFile()).text();
+    } catch {
+      throw new Error(`File not found: ${p}`);
+    }
+  }
+
+  async writeFile(path: string, content: string) {
+    const p = normalizePath(path);
+    if (this.kind === "virtual") {
+      this.vfs[p] = content;
+      await idbSet("vfs", this.vfs);
+    } else {
+      const { dir, name } = await this.resolveLocal(p, true);
+      const fh = await dir.getFileHandle(name, { create: true });
+      const w = await fh.createWritable();
+      await w.write(content);
+      await w.close();
+    }
+    if (!this.files.includes(p)) this.files = [...this.files, p].sort();
+    this.emit();
+  }
+
+  async deleteFile(path: string) {
+    const p = normalizePath(path);
+    if (this.kind === "virtual") {
+      if (!(p in this.vfs)) throw new Error(`File not found: ${p}`);
+      delete this.vfs[p];
+      await idbSet("vfs", this.vfs);
+    } else {
+      try {
+        const { dir, name } = await this.resolveLocal(p, false);
+        await dir.removeEntry(name);
+      } catch {
+        throw new Error(`File not found: ${p}`);
+      }
+    }
+    this.files = this.files.filter((f) => f !== p);
+    this.emit();
+  }
+
+  async exportZip(): Promise<Blob> {
+    const zip = new JSZip();
+    for (const f of this.files) {
+      if (this.kind === "virtual") zip.file(f, this.vfs[f] ?? "");
+      else {
+        try {
+          const { dir, name } = await this.resolveLocal(f, false);
+          const file = await (await dir.getFileHandle(name)).getFile();
+          zip.file(f, await file.arrayBuffer());
+        } catch {
+          /* skip */
+        }
+      }
+    }
+    return zip.generateAsync({ type: "blob" });
+  }
+
+  async buildHtml(path: string): Promise<string> {
+    const html = await this.readFile(path);
+    const base = path.includes("/") ? path.slice(0, path.lastIndexOf("/") + 1) : "";
+    const resolve = (ref: string) => {
+      if (/^([a-z]+:)?\/\//i.test(ref) || ref.startsWith("data:") || ref.startsWith("#")) return null;
+      const clean = ref.split(/[?#]/)[0];
+      const full = clean.startsWith("/") ? clean.slice(1) : base + clean;
+      const out: string[] = [];
+      for (const seg of full.split("/")) {
+        if (seg === "..") out.pop();
+        else if (seg && seg !== ".") out.push(seg);
+      }
+      return out.join("/");
+    };
+    const replaceAsync = async (src: string, re: RegExp, fn: (m: RegExpMatchArray) => Promise<string>) => {
+      const matches = [...src.matchAll(re)];
+      const reps = await Promise.all(matches.map(fn));
+      let i = 0;
+      return src.replace(re, () => reps[i++]);
+    };
+    let out = await replaceAsync(html, /<link\b[^>]*?>/gi, async (m) => {
+      const tag = m[0];
+      if (!/rel=["']?stylesheet/i.test(tag)) return tag;
+      const href = tag.match(/href=["']([^"']+)["']/i)?.[1];
+      const p = href && resolve(href);
+      if (!p) return tag;
+      try {
+        return `<style>/* ${p} */\n${await this.readFile(p)}\n</style>`;
+      } catch {
+        return tag;
+      }
+    });
+    out = await replaceAsync(out, /<script\b([^>]*?)\bsrc=["']([^"']+)["']([^>]*)>\s*<\/script>/gi, async (m) => {
+      const p = resolve(m[2]);
+      if (!p) return m[0];
+      try {
+        const js = (await this.readFile(p)).replace(/<\/script/gi, "<\\/script");
+        return `<script${m[1]}${m[3]}>\n${js}\n<\/script>`;
+      } catch {
+        return m[0];
+      }
+    });
+    return out;
+  }
+}
+
+export const workspace = new Workspace();
+    </script>
+
+    <script type="text/plain" id="mod-tools">
+import { runJs } from "./sandbox";
+import { workspace } from "./workspace";
+
+export type ToolSegment = {
+  type: "tool";
+  name: string;
+  attrs: Record<string, string>;
+  body: string;
+  complete: boolean;
+  idx: number;
+};
+export type TextSegment = { type: "text"; text: string };
+export type Segment = TextSegment | ToolSegment;
+
+export const TOOL_NAMES = ["list_files", "read_file", "write_file", "edit_file", "delete_file", "run_js"] as const;
+
+function parseAttrs(s: string) {
+  const attrs: Record<string, string> = {};
+  for (const m of s.matchAll(/([\w-]+)\s*=\s*"([^"]*)"/g)) attrs[m[1]] = m[2];
+  for (const m of s.matchAll(/([\w-]+)\s*=\s*'([^']*)'/g)) if (!(m[1] in attrs)) attrs[m[1]] = m[2];
+  return attrs;
+}
+
+export function parseSegments(content: string): Segment[] {
+  const out: Segment[] = [];
+  const re = /<tool\s+([^>]*?)\s*(?:\/>|>([\s\S]*?)<\/tool>)/g;
+  let last = 0;
+  let idx = 0;
+  for (const m of content.matchAll(re)) {
+    const start = m.index ?? 0;
+    if (start > last) out.push({ type: "text", text: content.slice(last, start) });
+    const attrs = parseAttrs(m[1]);
+    out.push({ type: "tool", name: attrs.name ?? "", attrs, body: m[2] ?? "", complete: true, idx: idx++ });
+    last = start + m[0].length;
+  }
+  let rest = content.slice(last);
+  const open = rest.search(/<tool(\s|$)/);
+  if (open >= 0) {
+    if (open > 0) out.push({ type: "text", text: rest.slice(0, open) });
+    const after = rest.slice(open);
+    const head = after.match(/^<tool\s+([^>]*?)>/);
+    if (head) {
+      const attrs = parseAttrs(head[1]);
+      out.push({ type: "tool", name: attrs.name ?? "", attrs, body: after.slice(head[0].length), complete: false, idx: idx++ });
+    } else {
+      out.push({ type: "tool", name: "", attrs: {}, body: "", complete: false, idx: idx++ });
+    }
+  } else {
+    rest = rest.replace(/<t(o(o(l)?)?)?$/, "");
+    if (rest) out.push({ type: "text", text: rest });
+  }
+  return out;
+}
+
+export function stripTools(content: string) {
+  return parseSegments(content)
+    .filter((s): s is TextSegment => s.type === "text")
+    .map((s) => s.text)
+    .join("")
+    .trim();
+}
+
+export function cleanContent(content: string) {
+  const i = content.search(/<tool_result[\s>]/);
+  return i >= 0 ? content.slice(0, i).trimEnd() : content;
+}
+
+export function buildToolPrompt(): string {
+  const where =
+    workspace.kind === "local"
+      ? `the user's REAL local folder "${workspace.dirName}" (files you write are saved directly on their computer)`
+      : "an in-browser virtual workspace (the user can download it as a ZIP or preview it)";
+  return `# Tools
+You can act on a workspace — ${where}. Use tools whenever the user asks you to create, modify, inspect or run something. To call a tool, output a tool tag in your reply using EXACTLY this syntax (never inside a code fence):
+
+<tool name="list_files"/>
+<tool name="read_file" path="src/app.js"/>
+<tool name="write_file" path="src/app.js">
+...full file content...
+</tool>
+<tool name="edit_file" path="src/app.js">
+<find>exact existing text (must match once)</find>
+<replace>replacement text</replace>
+</tool>
+<tool name="delete_file" path="old.txt"/>
+<tool name="run_js">
+console.log("JavaScript run in a sandbox; console output is returned. No DOM / network guarantees.");
+</tool>
+
+Rules:
+- Paths are relative to the workspace root. Write COMPLETE file contents with write_file (no placeholders like "rest unchanged").
+- After emitting tool calls, STOP and wait. The results arrive in the next message as <tool_result> blocks. Never write <tool_result> yourself.
+- You may emit several tool calls in one reply; they run in order.
+- Do not use tool tags when merely showing an example to the user — use a normal code block with a language tag instead.
+- For small web projects prefer plain index.html + style.css + script.js so the user can preview them instantly.
+- When finished, give the user a short summary of what you did.`;
+}
+
+function stripFence(body: string) {
+  let b = body.replace(/^\r?\n/, "").replace(/\r?\n[ \t]*$/, "");
+  const m = b.match(/^```[\w+-]*\r?\n([\s\S]*?)\r?\n```\s*$/);
+  if (m) b = m[1];
+  return b;
+}
+
+export interface ToolResult {
+  ok: boolean;
+  output: string;
+}
+
+export async function executeTool(seg: ToolSegment): Promise<ToolResult> {
+  const path = seg.attrs.path;
+  try {
+    switch (seg.name) {
+      case "list_files": {
+        await workspace.refresh();
+        return {
+          ok: true,
+          output: workspace.files.length ? workspace.files.join("\n") : "(workspace is empty)",
+        };
+      }
+      case "read_file": {
+        if (!path) throw new Error("Missing path attribute");
+        const text = await workspace.readFile(path);
+        const max = 60000;
+        return { ok: true, output: text.length > max ? text.slice(0, max) + `\n…[truncated, ${text.length} chars total]` : text };
+      }
+      case "write_file": {
+        if (!path) throw new Error("Missing path attribute");
+        const content = stripFence(seg.body);
+        await workspace.writeFile(path, content);
+        return { ok: true, output: `Wrote ${content.length} characters (${content.split("\n").length} lines) to ${path}` };
+      }
+      case "edit_file": {
+        if (!path) throw new Error("Missing path attribute");
+        const find = seg.body.match(/<find>([\s\S]*?)<\/find>/)?.[1];
+        const rep = seg.body.match(/<replace>([\s\S]*?)<\/replace>/)?.[1] ?? "";
+        if (find === undefined) throw new Error("Missing <find> block");
+        const trim = (s: string) => s.replace(/^\r?\n/, "").replace(/\r?\n$/, "");
+        const f = trim(find);
+        const text = await workspace.readFile(path);
+        const count = f ? text.split(f).length - 1 : 0;
+        if (count === 0) throw new Error("The <find> text was not found in the file. Read the file again and retry.");
+        if (count > 1) throw new Error(`The <find> text matches ${count} places; include more context so it is unique.`);
+        await workspace.writeFile(path, text.replace(f, () => trim(rep)));
+        return { ok: true, output: `Edited ${path}` };
+      }
+      case "delete_file": {
+        if (!path) throw new Error("Missing path attribute");
+        await workspace.deleteFile(path);
+        return { ok: true, output: `Deleted ${path}` };
+      }
+      case "run_js": {
+        const r = await runJs(stripFence(seg.body));
+        const out = r.output || "(no output)";
+        return r.error ? { ok: false, output: `${out}\n[error] ${r.error}` } : { ok: true, output: out };
+      }
+      default:
+        throw new Error(`Unknown tool "${seg.name}". Available: ${TOOL_NAMES.join(", ")}`);
+    }
+  } catch (e) {
+    return { ok: false, output: (e as Error).message };
+  }
+}
+    </script>
+
+    <script type="text/plain" id="mod-providers">
+import type { Attachment, Message, ProviderId } from "../types";
+
+export interface ChatRequest {
+  provider: ProviderId;
+  apiKey: string;
+  model: string;
+  baseUrl: string;
+  system: string;
+  messages: Message[];
+  temperature: number | null;
+  maxTokens: number | null;
+  signal: AbortSignal;
+  onDelta: (text: string) => void;
+}
+
+interface SimpleMsg {
+  role: "user" | "assistant";
+  text: string;
+  images: Attachment[];
+}
+
+function toSimple(messages: Message[]): SimpleMsg[] {
+  const out: SimpleMsg[] = [];
+  for (const m of messages) {
+    let text = m.content;
+    const files = (m.attachments ?? []).filter((a) => a.kind === "text");
+    for (const f of files) {
+      text += `\n\n<attachment name="${f.name}">\n${f.data}\n</attachment>`;
+    }
+    const images = (m.attachments ?? []).filter((a) => a.kind === "image");
+    if (!text.trim() && images.length === 0) continue;
+    const prev = out[out.length - 1];
+    if (prev && prev.role === m.role) {
+      const prevText = prev.text === "(see attached image)" ? "" : prev.text;
+      prev.text = [prevText, text.trim() ? text : ""].filter(Boolean).join("\n\n") || "(see attached image)";
+      prev.images = [...prev.images, ...images];
+      continue;
+    }
+    out.push({ role: m.role, text: text.trim() ? text : "(see attached image)", images });
+  }
+  return out;
+}
+
+function splitDataUrl(url: string) {
+  const [head, data] = url.split(",");
+  const mime = head.match(/data:([^;]+)/)?.[1] ?? "image/png";
+  return { mime, data };
+}
+
+async function errorFromResponse(res: Response): Promise<Error> {
+  let msg = res.statusText;
+  try {
+    const text = await res.text();
+    try {
+      const j = JSON.parse(text);
+      msg = j?.error?.message ?? j?.error ?? j?.message ?? (Array.isArray(j) ? j[0]?.error?.message : undefined) ?? text;
+      if (typeof msg !== "string") msg = JSON.stringify(msg);
+    } catch {
+      msg = text || msg;
+    }
+  } catch {
+    /* ignore */
+  }
+  return new Error(`${res.status} — ${String(msg).slice(0, 600)}`);
+}
+
+async function safeFetch(url: string, init: RequestInit): Promise<Response> {
+  let res: Response;
+  try {
+    res = await fetch(url, init);
+  } catch (e) {
+    if ((e as Error).name === "AbortError") throw e;
+    let host = url;
+    try {
+      host = new URL(url).host;
+    } catch {
+      /* keep the raw url */
+    }
+    throw new Error(
+      `Network error: could not reach ${host}. Check your connection, the base URL, and (for local servers) CORS settings.`
+    );
+  }
+  if (!res.ok) throw await errorFromResponse(res);
+  return res;
+}
+
+async function readSSE(res: Response, onEvent: (event: string, data: string) => void) {
+  if (!res.body) throw new Error("Empty response body");
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  const flush = (block: string) => {
+    let event = "message";
+    const data: string[] = [];
+    for (const line of block.split("\n")) {
+      if (line.startsWith("event:")) event = line.slice(6).trim();
+      else if (line.startsWith("data:")) data.push(line.slice(5).replace(/^ /, ""));
+    }
+    if (data.length) onEvent(event, data.join("\n"));
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+    let i: number;
+    while ((i = buf.indexOf("\n\n")) >= 0) {
+      flush(buf.slice(0, i));
+      buf = buf.slice(i + 2);
+    }
+  }
+  if (buf.trim()) flush(buf);
+}
+
+async function streamOpenAI(r: ChatRequest) {
+  const msgs = toSimple(r.messages).map((m) => {
+    if (m.role === "assistant" || m.images.length === 0) return { role: m.role, content: m.text };
+    return {
+      role: m.role,
+      content: [
+        { type: "text", text: m.text },
+        ...m.images.map((i) => ({ type: "image_url", image_url: { url: i.data } })),
+      ],
+    };
+  });
+  const body: Record<string, unknown> = {
+    model: r.model,
+    stream: true,
+    messages: [...(r.system ? [{ role: "system", content: r.system }] : []), ...msgs],
+  };
+  if (r.temperature !== null) body.temperature = r.temperature;
+  if (r.maxTokens) body[r.provider === "openai" ? "max_completion_tokens" : "max_tokens"] = r.maxTokens;
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (r.apiKey) headers.Authorization = `Bearer ${r.apiKey}`;
+  if (r.provider === "openrouter") headers["X-Title"] = "AI Chat Studio";
+  const res = await safeFetch(`${r.baseUrl}/chat/completions`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+    signal: r.signal,
+  });
+  await readSSE(res, (_e, data) => {
+    if (data === "[DONE]") return;
+    try {
+      const j = JSON.parse(data);
+      if (j.error) throw new Error(j.error.message ?? JSON.stringify(j.error));
+      const t = j.choices?.[0]?.delta?.content;
+      if (typeof t === "string" && t) r.onDelta(t);
+    } catch (e) {
+      if (e instanceof SyntaxError) return;
+      throw e;
+    }
+  });
+}
+
+async function streamAnthropic(r: ChatRequest) {
+  const msgs = toSimple(r.messages).map((m) => ({
+    role: m.role,
+    content:
+      m.images.length === 0 || m.role === "assistant"
+        ? m.text
+        : [
+            ...m.images.map((i) => {
+              const { mime, data } = splitDataUrl(i.data);
+              return { type: "image", source: { type: "base64", media_type: mime, data } };
+            }),
+            { type: "text", text: m.text },
+          ],
+  }));
+  const body: Record<string, unknown> = {
+    model: r.model,
+    max_tokens: r.maxTokens ?? 8192,
+    stream: true,
+    messages: msgs,
+  };
+  if (r.system) body.system = r.system;
+  if (r.temperature !== null) body.temperature = Math.min(1, r.temperature);
+  const res = await safeFetch(`${r.baseUrl}/messages`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": r.apiKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+    body: JSON.stringify(body),
+    signal: r.signal,
+  });
+  await readSSE(res, (event, data) => {
+    try {
+      const j = JSON.parse(data);
+      if (event === "error" || j.type === "error") throw new Error(j.error?.message ?? "Anthropic stream error");
+      if (j.type === "content_block_delta" && j.delta?.type === "text_delta") r.onDelta(j.delta.text);
+    } catch (e) {
+      if (e instanceof SyntaxError) return;
+      throw e;
+    }
+  });
+}
+
+async function streamGemini(r: ChatRequest) {
+  const contents = toSimple(r.messages).map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: [
+      ...m.images.map((i) => {
+        const { mime, data } = splitDataUrl(i.data);
+        return { inlineData: { mimeType: mime, data } };
+      }),
+      { text: m.text },
+    ],
+  }));
+  const body: Record<string, unknown> = { contents };
+  if (r.system) body.systemInstruction = { parts: [{ text: r.system }] };
+  const gen: Record<string, unknown> = {};
+  if (r.temperature !== null) gen.temperature = r.temperature;
+  if (r.maxTokens) gen.maxOutputTokens = r.maxTokens;
+  if (Object.keys(gen).length) body.generationConfig = gen;
+  const model = r.model.replace(/^models\//, "");
+  const res = await safeFetch(`${r.baseUrl}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": r.apiKey },
+    body: JSON.stringify(body),
+    signal: r.signal,
+  });
+  let blocked: string | undefined;
+  await readSSE(res, (_e, data) => {
+    try {
+      const j = JSON.parse(data);
+      if (j.error) throw new Error(j.error.message ?? "Gemini error");
+      if (j.promptFeedback?.blockReason) blocked = j.promptFeedback.blockReason;
+      const parts = j.candidates?.[0]?.content?.parts ?? [];
+      for (const p of parts) if (typeof p.text === "string" && !p.thought) r.onDelta(p.text);
+    } catch (e) {
+      if (e instanceof SyntaxError) return;
+      throw e;
+    }
+  });
+  if (blocked) throw new Error(`Prompt blocked by Gemini (${blocked}).`);
+}
+
+export async function streamChat(r: ChatRequest) {
+  if (r.provider === "anthropic") return streamAnthropic(r);
+  if (r.provider === "gemini") return streamGemini(r);
+  return streamOpenAI(r);
+}
+
+export async function fetchModels(provider: ProviderId, apiKey: string, baseUrl: string): Promise<string[]> {
+  const get = async (url: string, headers: Record<string, string> = {}) => {
+    const res = await safeFetch(url, { headers });
+    return res.json();
+  };
+  let ids: string[] = [];
+  if (provider === "anthropic") {
+    const j = await get(`${baseUrl}/models?limit=100`, {
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true",
+    });
+    ids = (j.data ?? []).map((m: { id: string }) => m.id);
+  } else if (provider === "gemini") {
+    const j = await get(`${baseUrl}/models?pageSize=200`, { "x-goog-api-key": apiKey });
+    ids = (j.models ?? [])
+      .filter((m: { supportedGenerationMethods?: string[] }) => m.supportedGenerationMethods?.includes("generateContent"))
+      .map((m: { name: string }) => m.name.replace(/^models\//, ""));
+  } else {
+    const j = await get(`${baseUrl}/models`, apiKey ? { Authorization: `Bearer ${apiKey}` } : {});
+    ids = (j.data ?? j.models ?? []).map((m: { id?: string; name?: string }) => m.id ?? m.name ?? "");
+    if (provider === "openai") {
+      ids = ids.filter(
+        (id) =>
+          /^(gpt|o\d|chatgpt)/.test(id) &&
+          !/(embed|tts|whisper|dall|image|audio|realtime|transcribe|moderation|search|instruct)/.test(id)
+      );
+    }
+  }
+  ids = Array.from(new Set(ids.filter(Boolean))).sort();
+  if (ids.length === 0) return [];
+  return ids;
+}
+    </script>
+
+    <script type="text/plain" id="mod-context">
+import { createContext, useContext } from "react";
+
+export interface PreviewRequest {
+  title: string;
+  code: string;
+  lang: string;
+  /** workspace path — enables live reload when the file changes */
+  path?: string;
+}
+
+export interface Actions {
+  openPreview: (p: PreviewRequest) => void;
+  saveToWorkspace: (name: string, content: string) => Promise<void>;
+  openWorkspaceFile: (path: string) => void;
+  resolveApproval: (ok: boolean) => void;
+}
+
+export const ActionsContext = createContext<Actions>({
+  openPreview: () => {},
+  saveToWorkspace: async () => {},
+  openWorkspaceFile: () => {},
+  resolveApproval: () => {},
+});
+
+export const useActions = () => useContext(ActionsContext);
+    </script>
+
+    <script type="text/plain" id="mod-toaster">
+import { useEffect, useState } from "react";
+import { AlertCircle, Check } from "lucide-react";
+import { subscribeToasts, type ToastItem } from "../lib/toast";
+
+export function Toaster() {
+  const [items, setItems] = useState<ToastItem[]>([]);
+  useEffect(
+    () =>
+      subscribeToasts((t) => {
+        setItems((prev) => [...prev.slice(-3), t]);
+        setTimeout(() => setItems((prev) => prev.filter((x) => x.id !== t.id)), 2800);
+      }),
+    []
+  );
+  return (
+    <div className="pointer-events-none fixed bottom-24 left-1/2 z-[100] flex -translate-x-1/2 flex-col items-center gap-2">
+      {items.map((t) => (
+        <div
+          key={t.id}
+          className="pop flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm shadow-xl"
+        >
+          {t.kind === "error" ? <AlertCircle size={15} className="text-danger" /> : <Check size={15} className="text-ok" />}
+          {t.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+    </script>
+
+    <script type="text/plain" id="mod-codeblock">
+import { memo, useMemo, useState } from "react";
+import hljs from "highlight.js/lib/common";
+import { Check, Copy, Download, Eye, FolderInput, Play, WrapText, Loader2 } from "lucide-react";
+import { copyText, downloadFile, guessFilename } from "../lib/utils";
+import { useActions } from "../lib/context";
+import { runJs } from "../lib/sandbox";
+import { cn } from "../utils/cn";
+
+const ALIAS: Record<string, string> = {
+  jsx: "javascript", js: "javascript", mjs: "javascript", tsx: "typescript", ts: "typescript", html: "xml",
+  svg: "xml", vue: "xml", sh: "bash", shell: "bash", zsh: "bash", yml: "yaml", py: "python",
+  "c++": "cpp", cs: "csharp", rs: "rust", md: "markdown", docker: "dockerfile", toml: "ini",
+};
+
+function highlight(code: string, lang: string) {
+  const l = ALIAS[lang] ?? lang;
+  if (code.length > 40000 || !l || !hljs.getLanguage(l)) {
+    return code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  try {
+    return hljs.highlight(code, { language: l, ignoreIllegals: true }).value;
+  } catch {
+    return code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+}
+
+function Btn({
+  onClick,
+  title,
+  children,
+  active,
+}: {
+  onClick: () => void;
+  title: string;
+  children: React.ReactNode;
+  active?: boolean;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      title={title}
+      className={cn(
+        "flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted transition hover:bg-hover hover:text-fg",
+        active && "bg-hover text-fg"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function CodeBlockInner({ code, lang, streaming }: { code: string; lang: string; streaming?: boolean }) {
+  const { openPreview, saveToWorkspace } = useActions();
+  const [copied, setCopied] = useState(false);
+  const [wrap, setWrap] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [output, setOutput] = useState<{ text: string; error?: string } | null>(null);
+
+  const l = (lang || "").toLowerCase();
+  const html = useMemo(() => highlight(code, l), [code, l]);
+  const filename = useMemo(() => guessFilename(code, l), [code, l]);
+  const canPreview = ["html", "svg"].includes(l) || (l === "xml" && /^\s*<svg/i.test(code));
+  const canRun = ["js", "javascript", "mjs"].includes(l);
+
+  const doCopy = () => {
+    copyText(code, "Code copied");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
+
+  const doRun = async () => {
+    setRunning(true);
+    setOutput(null);
+    const r = await runJs(code);
+    setOutput({ text: r.output, error: r.error });
+    setRunning(false);
+  };
+
+  return (
+    <div className="group/code my-4 overflow-hidden rounded-xl border border-line bg-code text-left">
+      <div className="flex items-center justify-between gap-2 border-b border-line bg-codehead px-3 py-1.5">
+        <span className="font-mono text-xs text-muted">{lang || "text"}</span>
+        <div className="flex flex-wrap items-center gap-0.5">
+          {canPreview && (
+            <Btn
+              onClick={() => openPreview({ title: filename, code, lang: l === "xml" ? "svg" : l })}
+              title="Live preview"
+            >
+              <Eye size={13} /> Preview
+            </Btn>
+          )}
+          {canRun && (
+            <Btn onClick={doRun} title="Run in sandbox">
+              {running ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />} Run
+            </Btn>
+          )}
+          <Btn onClick={() => setWrap((w) => !w)} title="Toggle line wrap" active={wrap}>
+            <WrapText size={13} />
+          </Btn>
+          <Btn onClick={() => saveToWorkspace(filename, code)} title={`Save to workspace as ${filename}`}>
+            <FolderInput size={13} />
+          </Btn>
+          <Btn onClick={() => downloadFile(filename, code)} title={`Download ${filename}`}>
+            <Download size={13} /> <span className="hidden sm:inline">Download</span>
+          </Btn>
+          <Btn onClick={doCopy} title="Copy code">
+            {copied ? <Check size={13} className="text-ok" /> : <Copy size={13} />}
+            <span className="hidden sm:inline">{copied ? "Copied" : "Copy"}</span>
+          </Btn>
+        </div>
+      </div>
+      <pre className={cn("max-h-[520px] overflow-auto p-4 font-mono text-[13px] leading-relaxed", wrap && "whitespace-pre-wrap break-words")}>
+        <code className={cn("hljs", streaming && "caret")} dangerouslySetInnerHTML={{ __html: html }} />
+      </pre>
+      {output && (
+        <div className="border-t border-line bg-codehead px-4 py-3">
+          <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-muted">Output</div>
+          <pre className="max-h-60 overflow-auto whitespace-pre-wrap font-mono text-xs text-fg">
+            {output.text || (output.error ? "" : "(no output)")}
+            {output.error && <span className="text-danger">{output.text ? "\n" : ""}Error: {output.error}</span>}
+          </pre>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export const CodeBlock = memo(CodeBlockInner);
+    </script>
+
+    <script type="text/plain" id="mod-markdown">
+import { Children, isValidElement, memo } from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { CodeBlock } from "./CodeBlock";
+
+function textOf(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (isValidElement(node)) return textOf((node.props as { children?: React.ReactNode }).children);
+  return "";
+}
+
+function makeComponents(streaming: boolean): Components {
+  return {
+    pre({ children }) {
+      const child = Children.toArray(children)[0];
+      if (isValidElement(child)) {
+        const props = child.props as { className?: string; children?: React.ReactNode };
+        const lang = /language-([\w+#-]+)/.exec(props.className ?? "")?.[1] ?? "";
+        const code = textOf(props.children).replace(/\n$/, "");
+        return <CodeBlock code={code} lang={lang} streaming={streaming} />;
+      }
+      return <pre>{children}</pre>;
+    },
+    a({ href, children }) {
+      return (
+        <a href={href} target="_blank" rel="noreferrer noopener">
+          {children}
+        </a>
+      );
+    },
+    table({ children }) {
+      return (
+        <div className="my-4 overflow-x-auto rounded-lg border border-line">
+          <table>{children}</table>
+        </div>
+      );
+    },
+  };
+}
+
+const COMPONENTS = makeComponents(false);
+
+function MarkdownInner({ text, streaming = false }: { text: string; streaming?: boolean }) {
+  return (
+    <div className="md">
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={streaming ? makeComponents(true) : COMPONENTS}>
+        {text}
+      </ReactMarkdown>
+    </div>
+  );
+}
+
+export const Markdown = memo(MarkdownInner);
+    </script>
+
+    <script type="text/plain" id="mod-toolcard">
+import { useState } from "react";
+import {
+  AlertCircle, Check, ChevronRight, FilePen, FilePlus2, FileSearch, FolderTree, Loader2, Terminal, Trash2, Eye, Ban, ShieldQuestion,
+} from "lucide-react";
+import type { ToolRun } from "../types";
+import type { ToolSegment } from "../lib/tools";
+import { langFromPath } from "../lib/utils";
+import { useActions } from "../lib/context";
+import { CodeBlock } from "./CodeBlock";
+import { cn } from "../utils/cn";
+
+const META: Record<string, { icon: typeof Terminal; verb: string }> = {
+  list_files: { icon: FolderTree, verb: "Listed files" },
+  read_file: { icon: FileSearch, verb: "Read" },
+  write_file: { icon: FilePlus2, verb: "Wrote" },
+  edit_file: { icon: FilePen, verb: "Edited" },
+  delete_file: { icon: Trash2, verb: "Deleted" },
+  run_js: { icon: Terminal, verb: "Ran JavaScript" },
+};
+
+export function ToolCard({ seg, run }: { seg: ToolSegment; run?: ToolRun }) {
+  const { openPreview, openWorkspaceFile, resolveApproval } = useActions();
+  const [open, setOpen] = useState(false);
+  const meta = META[seg.name] ?? { icon: Terminal, verb: seg.name || "Tool" };
+  const Icon = meta.icon;
+  const path = seg.attrs.path;
+  const status = run?.status ?? "queued";
+  const writing = !seg.complete;
+  const body = seg.body.replace(/^\r?\n/, "");
+
+  const showBody = ["write_file", "run_js", "edit_file"].includes(seg.name) && body.trim().length > 0;
+  const lang = seg.name === "run_js" ? "javascript" : seg.name === "edit_file" ? "diff" : langFromPath(path ?? "");
+  const isHtml = path && /\.html?$/i.test(path);
+
+  const stateIcon = writing ? (
+    <Loader2 size={14} className="animate-spin text-accent" />
+  ) : status === "running" || status === "queued" ? (
+    <Loader2 size={14} className="animate-spin text-muted" />
+  ) : status === "done" ? (
+    <Check size={14} className="text-ok" />
+  ) : status === "pending" ? (
+    <ShieldQuestion size={14} className="text-accent" />
+  ) : status === "denied" ? (
+    <Ban size={14} className="text-muted" />
+  ) : (
+    <AlertCircle size={14} className="text-danger" />
+  );
+
+  const label = writing
+    ? seg.name === "run_js"
+      ? "Writing code…"
+      : `Writing ${path ?? "…"}`
+    : seg.name === "list_files" || seg.name === "run_js"
+    ? meta.verb
+    : `${meta.verb} ${path ?? ""}`;
+
+  return (
+    <div className="my-3 overflow-hidden rounded-xl border border-line bg-panel text-sm">
+      <div className="flex items-center gap-2 px-3 py-2">
+        <button onClick={() => setOpen((o) => !o)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+          <ChevronRight size={14} className={cn("shrink-0 text-muted transition", open && "rotate-90")} />
+          <Icon size={15} className="shrink-0 text-accent" />
+          <span className="truncate font-medium">{label}</span>
+          {stateIcon}
+        </button>
+        {status === "done" && path && seg.name !== "delete_file" && (
+          <div className="flex items-center gap-1">
+            {isHtml && (
+              <button
+                onClick={() => openPreview({ title: path, code: "", lang: "html", path })}
+                className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted hover:bg-hover hover:text-fg"
+              >
+                <Eye size={13} /> Preview
+              </button>
+            )}
+            <button
+              onClick={() => openWorkspaceFile(path)}
+              className="rounded-md px-2 py-1 text-xs text-muted hover:bg-hover hover:text-fg"
+            >
+              Open
+            </button>
+          </div>
+        )}
+      </div>
+
+      {status === "pending" && (
+        <div className="flex items-center justify-between gap-3 border-t border-line bg-accent/10 px-3 py-2">
+          <span className="text-xs">The AI wants to run this action. Allow it?</span>
+          <div className="flex gap-2">
+            <button onClick={() => resolveApproval(false)} className="rounded-md px-3 py-1 text-xs hover:bg-hover">
+              Deny
+            </button>
+            <button
+              onClick={() => resolveApproval(true)}
+              className="rounded-md bg-accent px-3 py-1 text-xs font-medium text-accent-fg hover:opacity-90"
+            >
+              Allow
+            </button>
+          </div>
+        </div>
+      )}
+
+      {(open || writing) && showBody && (
+        <div className="border-t border-line px-3">
+          <CodeBlock code={body.replace(/\r?\n[ \t]*$/, "")} lang={lang} streaming={writing} />
+        </div>
+      )}
+      {open && run?.result && (
+        <div className="border-t border-line px-4 py-3">
+          <div className="mb-1 text-[11px] font-medium uppercase tracking-wider text-muted">Result</div>
+          <pre
+            className={cn(
+              "max-h-60 overflow-auto whitespace-pre-wrap font-mono text-xs",
+              status === "error" ? "text-danger" : "text-fg"
+            )}
+          >
+            {run.result}
+          </pre>
+        </div>
+      )}
+      {!open && status === "error" && run?.result && (
+        <div className="border-t border-line px-4 py-2 text-xs text-danger">{run.result.slice(0, 220)}</div>
+      )}
+    </div>
+  );
+}
+    </script>
+
+    <script type="text/plain" id="mod-messageview">
+import { memo, useMemo, useState } from "react";
+import { AlertTriangle, Check, Copy, Download, FileText, Pencil, RefreshCw, Sparkles, Volume2 } from "lucide-react";
+import type { Message } from "../types";
+import { parseSegments, stripTools } from "../lib/tools";
+import { copyText, downloadFile } from "../lib/utils";
+import { PROVIDERS } from "../lib/settings";
+import { Markdown } from "./Markdown";
+import { ToolCard } from "./ToolCard";
+import { cn } from "../utils/cn";
+
+interface Props {
+  message: Message;
+  streaming: boolean;
+  busy: boolean;
+  onEdit: (id: string, text: string) => void;
+  onRegenerate: (id: string) => void;
+}
+
+function IconBtn({ onClick, title, children, disabled }: { onClick: () => void; title: string; children: React.ReactNode; disabled?: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      title={title}
+      disabled={disabled}
+      className="rounded-md p-1.5 text-muted transition hover:bg-hover hover:text-fg disabled:opacity-40"
+    >
+      {children}
+    </button>
+  );
+}
+
+function UserMessage({ message, busy, onEdit }: Pick<Props, "message" | "busy" | "onEdit">) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(message.content);
+  const [copied, setCopied] = useState(false);
+
+  if (editing) {
+    return (
+      <div className="ml-auto w-full max-w-[85%] rounded-2xl border border-accent/50 bg-surface p-3">
+        <textarea
+          autoFocus
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          rows={Math.min(12, Math.max(2, draft.split("\n").length))}
+          className="w-full resize-none bg-transparent text-[0.95rem] leading-relaxed outline-none"
+        />
+        <div className="mt-2 flex justify-end gap-2">
+          <button onClick={() => setEditing(false)} className="rounded-lg px-3 py-1.5 text-sm text-muted hover:bg-hover">
+            Cancel
+          </button>
+          <button
+            disabled={!draft.trim()}
+            onClick={() => {
+              setEditing(false);
+              onEdit(message.id, draft.trim());
+            }}
+            className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-fg hover:opacity-90 disabled:opacity-50"
+          >
+            Save & regenerate
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="group ml-auto flex max-w-[85%] flex-col items-end gap-1">
+      {message.attachments && message.attachments.length > 0 && (
+        <div className="flex flex-wrap justify-end gap-2">
+          {message.attachments.map((a) =>
+            a.kind === "image" ? (
+              <img key={a.id} src={a.data} alt={a.name} className="max-h-48 rounded-xl border border-line object-cover" />
+            ) : (
+              <div key={a.id} className="flex items-center gap-2 rounded-xl border border-line bg-panel px-3 py-2 text-xs">
+                <FileText size={14} className="text-accent" />
+                <span className="max-w-[180px] truncate">{a.name}</span>
+              </div>
+            )
+          )}
+        </div>
+      )}
+      {message.content && (
+        <div className="whitespace-pre-wrap break-words rounded-2xl rounded-tr-md bg-surface px-4 py-2.5 text-[0.95rem] leading-relaxed">
+          {message.content}
+        </div>
+      )}
+      <div className="flex opacity-0 transition group-hover:opacity-100">
+        <IconBtn
+          title="Copy"
+          onClick={() => {
+            copyText(message.content);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          }}
+        >
+          {copied ? <Check size={14} /> : <Copy size={14} />}
+        </IconBtn>
+        <IconBtn
+          title="Edit"
+          disabled={busy}
+          onClick={() => {
+            setDraft(message.content);
+            setEditing(true);
+          }}
+        >
+          <Pencil size={14} />
+        </IconBtn>
+      </div>
+    </div>
+  );
+}
+
+function AssistantMessage({ message, streaming, busy, onRegenerate }: Omit<Props, "onEdit">) {
+  const segments = useMemo(() => parseSegments(message.content), [message.content]);
+  const [copied, setCopied] = useState(false);
+  const plain = useMemo(() => stripTools(message.content), [message.content]);
+  const info = message.provider ? PROVIDERS[message.provider] : undefined;
+  const lastTextIdx = (() => {
+    for (let i = segments.length - 1; i >= 0; i--) if (segments[i].type === "text") return i;
+    return -1;
+  })();
+  const empty = !message.content.trim();
+
+  return (
+    <div className="group flex gap-3">
+      <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+        <Sparkles size={14} />
+      </div>
+      <div className="min-w-0 flex-1">
+        {segments.map((s, i) =>
+          s.type === "text" ? (
+            s.text.trim() ? (
+              <Markdown key={i} text={s.text} streaming={streaming && i === lastTextIdx && i === segments.length - 1} />
+            ) : null
+          ) : (
+            <ToolCard key={i} seg={s} run={message.toolRuns?.[s.idx]} />
+          )
+        )}
+        {streaming && empty && (
+          <div className="flex items-center gap-1.5 py-3">
+            <span className="dot" />
+            <span className="dot" style={{ animationDelay: "0.15s" }} />
+            <span className="dot" style={{ animationDelay: "0.3s" }} />
+          </div>
+        )}
+        {message.error && (
+          <div className="my-2 flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2.5 text-sm">
+            <AlertTriangle size={16} className="mt-0.5 shrink-0 text-danger" />
+            <div className="min-w-0 flex-1 break-words">{message.error}</div>
+            <button
+              onClick={() => onRegenerate(message.id)}
+              disabled={busy}
+              className="shrink-0 rounded-md bg-danger/20 px-2 py-1 text-xs font-medium hover:bg-danger/30"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+        {message.stopped && !streaming && <div className="mt-1 text-xs italic text-muted">Generation stopped</div>}
+        {!streaming && !empty && (
+          <div className={cn("mt-2 flex items-center gap-0.5 transition", "opacity-60 group-hover:opacity-100")}>
+            <IconBtn
+              title="Copy response"
+              onClick={() => {
+                copyText(plain);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              }}
+            >
+              {copied ? <Check size={14} /> : <Copy size={14} />}
+            </IconBtn>
+            <IconBtn title="Download as Markdown" onClick={() => downloadFile("response.md", plain, "text/markdown")}>
+              <Download size={14} />
+            </IconBtn>
+            <IconBtn
+              title="Read aloud"
+              onClick={() => {
+                speechSynthesis.cancel();
+                speechSynthesis.speak(new SpeechSynthesisUtterance(plain.replace(/```[\s\S]*?```/g, " code block ")));
+              }}
+            >
+              <Volume2 size={14} />
+            </IconBtn>
+            <IconBtn title="Regenerate" disabled={busy} onClick={() => onRegenerate(message.id)}>
+              <RefreshCw size={14} />
+            </IconBtn>
+            {message.model && (
+              <span className="ml-2 truncate text-[11px] text-muted">
+                {info?.name} · {message.model}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function MessageViewInner(props: Props) {
+  if (props.message.toolResult) return null;
+  return (
+    <div className="pop mx-auto w-full max-w-3xl px-4 py-3">
+      {props.message.role === "user" ? (
+        <UserMessage message={props.message} busy={props.busy} onEdit={props.onEdit} />
+      ) : (
+        <AssistantMessage {...props} />
+      )}
+    </div>
+  );
+}
+
+export const MessageView = memo(MessageViewInner);
+    </script>
+
+    <script type="text/plain" id="mod-modelpicker">
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, KeyRound } from "lucide-react";
+import type { ProviderId, Settings } from "../types";
+import { PROVIDERS, PROVIDER_ORDER } from "../lib/settings";
+import { cn } from "../utils/cn";
+
+interface Props {
+  settings: Settings;
+  onChange: (patch: Partial<Settings>) => void;
+  onOpenSettings: () => void;
+}
+
+export function ModelPicker({ settings, onChange, onOpenSettings }: Props) {
+  const [open, setOpen] = useState(false);
+  const [custom, setCustom] = useState("");
+  const [prov, setProv] = useState<ProviderId>(settings.provider);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setProv(settings.provider);
+    const h = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", h);
+    return () => document.removeEventListener("mousedown", h);
+  }, [open, settings.provider]);
+
+  const list = settings.modelLists[prov] ?? PROVIDERS[prov].models;
+  const current = settings.models[settings.provider];
+
+  const pick = (p: ProviderId, model: string) => {
+    onChange({ provider: p, models: { ...settings.models, [p]: model } });
+    setOpen(false);
+    setCustom("");
+  };
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex max-w-[60vw] items-center gap-2 rounded-xl px-3 py-1.5 text-sm transition hover:bg-surface"
+      >
+        <span className="text-muted">{PROVIDERS[settings.provider].name}</span>
+        <span className="truncate font-medium">{current || "choose model"}</span>
+        <ChevronDown size={14} className="text-muted" />
+      </button>
+      {open && (
+        <div className="pop absolute left-0 top-full z-50 mt-2 w-[min(92vw,420px)] overflow-hidden rounded-2xl border border-line bg-panel shadow-2xl">
+          <div className="flex gap-1 overflow-x-auto border-b border-line p-2">
+            {PROVIDER_ORDER.map((p) => (
+              <button
+                key={p}
+                onClick={() => setProv(p)}
+                className={cn(
+                  "flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition",
+                  prov === p ? "bg-hover font-medium" : "text-muted hover:bg-surface"
+                )}
+              >
+                {PROVIDERS[p].name.split(" ")[0]}
+                {PROVIDERS[p].needsKey && !settings.keys[p] && <span className="h-1.5 w-1.5 rounded-full bg-muted/60" title="No key" />}
+                {settings.keys[p] && <span className="h-1.5 w-1.5 rounded-full bg-ok" title="Key saved" />}
+              </button>
+            ))}
+          </div>
+          <div className="max-h-64 overflow-y-auto p-1.5">
+            {list.map((m) => (
+              <button
+                key={m}
+                onClick={() => pick(prov, m)}
+                className={cn(
+                  "block w-full truncate rounded-lg px-3 py-2 text-left text-sm transition hover:bg-surface",
+                  settings.provider === prov && current === m && "bg-hover font-medium"
+                )}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2 border-t border-line p-2">
+            <input
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && custom.trim() && pick(prov, custom.trim())}
+              placeholder="Or type any model ID…"
+              className="min-w-0 flex-1 rounded-lg border border-line bg-bg px-3 py-1.5 text-sm outline-none focus:border-accent"
+            />
+            <button
+              onClick={() => {
+                setOpen(false);
+                onOpenSettings();
+              }}
+              className="flex items-center gap-1.5 rounded-lg border border-line px-3 text-xs text-muted hover:bg-surface hover:text-fg"
+            >
+              <KeyRound size={13} /> Keys
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+    </script>
+
+    <script type="text/plain" id="mod-previewpanel">
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Copy, Download, ExternalLink, Monitor, RefreshCw, Smartphone, Tablet } from "lucide-react";
+import type { PreviewRequest } from "../lib/context";
+import { workspace } from "../lib/workspace";
+import { copyText, downloadFile } from "../lib/utils";
+import { CodeBlock } from "./CodeBlock";
+import { cn } from "../utils/cn";
+
+const SIZES = [
+  { id: "desktop", icon: Monitor, w: "100%" },
+  { id: "tablet", icon: Tablet, w: "768px" },
+  { id: "mobile", icon: Smartphone, w: "390px" },
+] as const;
+
+function buildDoc(code: string, lang: string) {
+  if (lang === "svg") {
+    return `<!doctype html><html><body style="margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center;background:#fff">${code}</body></html>`;
+  }
+  return code;
+}
+
+export function PreviewPanel({ preview }: { preview: PreviewRequest }) {
+  const version = useSyncExternalStore(workspace.subscribe, workspace.getSnapshot);
+  const [size, setSize] = useState<(typeof SIZES)[number]["id"]>("desktop");
+  const [view, setView] = useState<"preview" | "code">("preview");
+  const [reload, setReload] = useState(0);
+  const [wsCode, setWsCode] = useState<string | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!preview.path) {
+      setWsCode(null);
+      return;
+    }
+    let cancelled = false;
+    workspace
+      .buildHtml(preview.path)
+      .then((h) => {
+        if (!cancelled) {
+          setWsCode(h);
+          setError("");
+        }
+      })
+      .catch((e) => !cancelled && setError((e as Error).message));
+    return () => {
+      cancelled = true;
+    };
+  }, [preview.path, version, reload]);
+
+  const source = preview.path ? wsCode ?? "" : preview.code;
+  const doc = useMemo(() => buildDoc(source, preview.lang), [source, preview.lang]);
+  const width = SIZES.find((s) => s.id === size)!.w;
+
+  const openTab = () => {
+    const url = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
+    window.open(url, "_blank");
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
+        <div className="flex rounded-lg bg-surface p-0.5 text-xs">
+          {(["preview", "code"] as const).map((v) => (
+            <button
+              key={v}
+              onClick={() => setView(v)}
+              className={cn("rounded-md px-3 py-1 capitalize transition", view === v ? "bg-hover font-medium" : "text-muted")}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-0.5">
+          {SIZES.map((s) => (
+            <button
+              key={s.id}
+              onClick={() => setSize(s.id)}
+              title={s.id}
+              className={cn("hidden rounded-md p-1.5 sm:block", size === s.id ? "bg-hover text-fg" : "text-muted hover:text-fg")}
+            >
+              <s.icon size={15} />
+            </button>
+          ))}
+          <span className="mx-1 hidden h-4 w-px bg-line sm:block" />
+          <button title="Reload" onClick={() => setReload((r) => r + 1)} className="rounded-md p-1.5 text-muted hover:bg-hover hover:text-fg">
+            <RefreshCw size={15} />
+          </button>
+          <button title="Open in new tab" onClick={openTab} className="rounded-md p-1.5 text-muted hover:bg-hover hover:text-fg">
+            <ExternalLink size={15} />
+          </button>
+          <button title="Copy source" onClick={() => copyText(source)} className="rounded-md p-1.5 text-muted hover:bg-hover hover:text-fg">
+            <Copy size={15} />
+          </button>
+          <button
+            title="Download"
+            onClick={() => downloadFile(preview.title || "preview.html", source, "text/html")}
+            className="rounded-md p-1.5 text-muted hover:bg-hover hover:text-fg"
+          >
+            <Download size={15} />
+          </button>
+        </div>
+      </div>
+      <div className="truncate border-b border-line px-4 py-1.5 font-mono text-xs text-muted">{preview.title}</div>
+      {error ? (
+        <div className="p-6 text-sm text-danger">{error}</div>
+      ) : view === "preview" ? (
+        <div className="flex-1 overflow-auto bg-[repeating-conic-gradient(var(--c-surface)_0%_25%,var(--c-panel)_0%_50%)] [background-size:20px_20px] p-0">
+          <iframe
+            key={reload + ":" + (preview.path ? "ws" : "static")}
+            title="preview"
+            srcDoc={doc}
+            sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock"
+            style={{ width, maxWidth: "100%" }}
+            className="mx-auto block h-full min-h-[300px] bg-white"
+          />
+        </div>
+      ) : (
+        <div className="flex-1 overflow-auto px-4">
+          <CodeBlock code={source} lang={preview.lang === "svg" ? "xml" : preview.lang} />
+        </div>
+      )}
+    </div>
+  );
+}
+    </script>
+
+    <script type="text/plain" id="mod-workspacepanel">
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Download, Eye, FileCode, FolderPlus, FolderSync, Trash2, Unplug, Archive } from "lucide-react";
+import { workspace, localFsSupported } from "../lib/workspace";
+import { useActions } from "../lib/context";
+import { downloadFile, langFromPath } from "../lib/utils";
+import { toast } from "../lib/toast";
+import { CodeBlock } from "./CodeBlock";
+
+export function WorkspacePanel({ file, onSelect }: { file: string | null; onSelect: (p: string | null) => void }) {
+  const version = useSyncExternalStore(workspace.subscribe, workspace.getSnapshot);
+  const { openPreview } = useActions();
+  const [content, setContent] = useState<string>("");
+  const [newPath, setNewPath] = useState("");
+
+  useEffect(() => {
+    if (!file) {
+      setContent("");
+      return;
+    }
+    workspace
+      .readFile(file)
+      .then(setContent)
+      .catch(() => onSelect(null));
+  }, [file, onSelect, version]);
+
+  const createFile = async () => {
+    const p = newPath.trim();
+    if (!p) return;
+    try {
+      await workspace.writeFile(p, "");
+      setNewPath("");
+      onSelect(p);
+      toast(`Created ${p}`);
+    } catch (e) {
+      toast((e as Error).message, "error");
+    }
+  };
+
+  const removeFile = async (p: string) => {
+    try {
+      await workspace.deleteFile(p);
+      if (file === p) onSelect(null);
+      toast(`Deleted ${p}`);
+    } catch (e) {
+      toast((e as Error).message, "error");
+    }
+  };
+
+  if (file) {
+    const isHtml = /\.html?$/i.test(file);
+    return (
+      <div className="flex h-full flex-col">
+        <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <button onClick={() => onSelect(null)} className="rounded-lg bg-surface px-2.5 py-1 text-xs hover:bg-hover">
+              ← Files
+            </button>
+            <span className="truncate font-mono text-xs">{file}</span>
+          </div>
+          <div className="flex items-center gap-1">
+            {isHtml && (
+              <button
+                onClick={() => openPreview({ title: file, code: "", lang: "html", path: file })}
+                className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs text-muted hover:bg-hover hover:text-fg"
+              >
+                <Eye size={13} /> Preview
+              </button>
+            )}
+            <button
+              onClick={() => downloadFile(file.split("/").pop() || "file.txt", content)}
+              className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-fg"
+              title="Download"
+            >
+              <Download size={14} />
+            </button>
+            <button
+              onClick={() => removeFile(file)}
+              className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-danger"
+              title="Delete"
+            >
+              <Trash2 size={14} />
+            </button>
+          </div>
+        </div>
+        <div className="flex-1 overflow-auto px-4">
+          <CodeBlock code={content} lang={langFromPath(file)} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="border-b border-line px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-xs text-muted">
+            {workspace.kind === "local" ? (
+              <span>
+                Local folder: <strong className="font-medium text-fg">{workspace.dirName}</strong>
+              </span>
+            ) : (
+              <span>Browser virtual workspace ({workspace.files.length} {workspace.files.length === 1 ? "file" : "files"})</span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {localFsSupported() && workspace.kind === "virtual" && (
+              <button
+                onClick={() => workspace.connectLocal().catch((e) => toast((e as Error).message, "error"))}
+                className="flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-xs hover:bg-surface"
+              >
+                <FolderSync size={13} /> Link local folder
+              </button>
+            )}
+            {workspace.kind === "local" && (
+              <button
+                onClick={() => workspace.disconnect()}
+                className="flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-xs text-muted hover:bg-surface hover:text-fg"
+              >
+                <Unplug size={13} /> Unlink
+              </button>
+            )}
+            {workspace.files.length > 0 && (
+              <button
+                onClick={async () => {
+                  const blob = await workspace.exportZip();
+                  downloadFile("workspace.zip", blob, "application/zip");
+                }}
+                className="flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-xs hover:bg-surface"
+              >
+                <Archive size={13} /> ZIP
+              </button>
+            )}
+          </div>
+        </div>
+
+        {workspace.needsPermission && (
+          <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-xs">
+            <span>Grant read/write access to "{workspace.dirName}"?</span>
+            <button
+              onClick={() => workspace.reconnect().catch((e) => toast((e as Error).message, "error"))}
+              className="rounded-md bg-accent px-2.5 py-1 font-medium text-accent-fg"
+            >
+              Grant access
+            </button>
+          </div>
+        )}
+
+        <div className="mt-3 flex gap-2">
+          <input
+            value={newPath}
+            onChange={(e) => setNewPath(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && createFile()}
+            placeholder="New file path, e.g. index.html…"
+            className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 py-1.5 text-xs outline-none focus:border-accent"
+          />
+          <button
+            onClick={createFile}
+            className="flex items-center gap-1 rounded-xl bg-surface px-3 py-1.5 text-xs font-medium hover:bg-hover"
+          >
+            <FolderPlus size={13} /> Add
+          </button>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-2">
+        {workspace.files.length === 0 ? (
+          <div className="px-4 py-12 text-center text-xs text-muted">
+            No files yet. Ask the AI to create files or add one above.
+          </div>
+        ) : (
+          workspace.files.map((f) => (
+            <div
+              key={f}
+              onClick={() => onSelect(f)}
+              className="group flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm hover:bg-surface"
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <FileCode size={15} className="shrink-0 text-accent" />
+                <span className="truncate font-mono text-xs">{f}</span>
+              </div>
+              <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                {/\.html?$/i.test(f) && (
+                  <button
+                    onClick={() => openPreview({ title: f, code: "", lang: "html", path: f })}
+                    className="rounded p-1 text-muted hover:bg-hover hover:text-fg"
+                    title="Preview"
+                  >
+                    <Eye size={13} />
+                  </button>
+                )}
+                <button
+                  onClick={() => removeFile(f)}
+                  className="rounded p-1 text-muted hover:bg-hover hover:text-danger"
+                  title="Delete"
+                >
+                  <Trash2 size={13} />
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+    </script>
+
+    <script type="text/plain" id="mod-settingsmodal">
+import { useState } from "react";
+import { Eye, EyeOff, ExternalLink, Loader2, RefreshCw, ShieldCheck, X } from "lucide-react";
+import type { ProviderId, Settings } from "../types";
+import { DEFAULT_SYSTEM_PROMPT, PROVIDERS, PROVIDER_ORDER, baseUrlFor } from "../lib/settings";
+import { fetchModels } from "../lib/providers";
+import { toast } from "../lib/toast";
+import { cn } from "../utils/cn";
+
+interface Props {
+  settings: Settings;
+  onChange: (patch: Partial<Settings>) => void;
+  onClose: () => void;
+  onClearChats: () => void;
+  onExportAll: () => void;
+}
+
+function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className={cn("relative h-6 w-11 shrink-0 rounded-full transition", checked ? "bg-accent" : "bg-hover")}
+    >
+      <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all", checked ? "left-[22px]" : "left-0.5")} />
+    </button>
+  );
+}
+
+function Row({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-2.5">
+      <div className="min-w-0">
+        <div className="text-sm font-medium">{title}</div>
+        {desc && <div className="text-xs text-muted">{desc}</div>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const inputCls =
+  "w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm outline-none transition focus:border-accent placeholder:text-muted";
+
+export function SettingsModal({ settings, onChange, onClose, onClearChats, onExportAll }: Props) {
+  const [prov, setProv] = useState<ProviderId>(settings.provider);
+  const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const info = PROVIDERS[prov];
+  const models = settings.modelLists[prov] ?? info.models;
+
+  const setKey = (v: string) => onChange({ keys: { ...settings.keys, [prov]: v.trim() } });
+  const setModel = (v: string) => onChange({ models: { ...settings.models, [prov]: v } });
+
+  const refresh = async () => {
+    setLoading(true);
+    try {
+      const list = await fetchModels(prov, settings.keys[prov], baseUrlFor(settings, prov));
+      if (list.length) {
+        onChange({ modelLists: { ...settings.modelLists, [prov]: list } });
+        toast(`Loaded ${list.length} models`);
+      } else {
+        toast("No models returned; keeping defaults");
+      }
+    } catch (e) {
+      toast((e as Error).message.slice(0, 120), "error");
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm" onMouseDown={onClose}>
+      <div
+        onMouseDown={(e) => e.stopPropagation()}
+        className="pop flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line bg-panel shadow-2xl"
+      >
+        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+          <h2 className="text-lg font-semibold">Settings</h2>
+          <button onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-hover hover:text-fg">
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="space-y-7 overflow-y-auto px-6 py-5">
+          <section>
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Provider & API key</h3>
+            <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {PROVIDER_ORDER.map((p) => (
+                <button
+                  key={p}
+                  onClick={() => {
+                    setProv(p);
+                    setShow(false);
+                  }}
+                  className={cn(
+                    "rounded-xl border px-3 py-2.5 text-left transition",
+                    prov === p ? "border-accent bg-accent/10" : "border-line hover:bg-surface"
+                  )}
+                >
+                  <div className="flex items-center justify-between text-sm font-medium">
+                    {PROVIDERS[p].name}
+                    {settings.keys[p] && <span className="h-2 w-2 rounded-full bg-ok" />}
+                  </div>
+                  <div className="truncate text-xs text-muted">{PROVIDERS[p].tagline}</div>
+                </button>
+              ))}
+            </div>
+
+            <label className="mb-1.5 flex items-center justify-between text-sm font-medium">
+              {info.name} API key {!info.needsKey && <span className="text-xs font-normal text-muted">(optional)</span>}
+              {info.keyUrl && (
+                <a href={info.keyUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs font-normal text-accent hover:underline">
+                  Get a key <ExternalLink size={11} />
+                </a>
+              )}
+            </label>
+            <div className="relative">
+              <input
+                type={show ? "text" : "password"}
+                value={settings.keys[prov]}
+                onChange={(e) => setKey(e.target.value)}
+                placeholder={info.keyPlaceholder}
+                autoComplete="off"
+                spellCheck={false}
+                className={cn(inputCls, "pr-10 font-mono")}
+              />
+              <button onClick={() => setShow((s) => !s)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-muted hover:text-fg">
+                {show ? <EyeOff size={15} /> : <Eye size={15} />}
+              </button>
+            </div>
+
+            {prov === "custom" && (
+              <div className="mt-3">
+                <label className="mb-1.5 block text-sm font-medium">Base URL</label>
+                <input
+                  value={settings.customBaseUrl}
+                  onChange={(e) => onChange({ customBaseUrl: e.target.value })}
+                  placeholder="http://localhost:11434/v1"
+                  className={cn(inputCls, "font-mono")}
+                />
+                <p className="mt-1 text-xs text-muted">Any OpenAI-compatible endpoint (Ollama, LM Studio, vLLM, Groq, Together, DeepSeek…).</p>
+              </div>
+            )}
+
+            <div className="mt-3">
+              <label className="mb-1.5 flex items-center justify-between text-sm font-medium">
+                Model
+                <button
+                  onClick={refresh}
+                  disabled={loading || (info.needsKey && !settings.keys[prov])}
+                  title={info.needsKey && !settings.keys[prov] ? "Enter an API key first" : "Fetch available models from the API"}
+                  className="flex items-center gap-1 text-xs font-normal text-accent hover:underline disabled:text-muted disabled:no-underline"
+                >
+                  {loading ? <Loader2 size={11} className="animate-spin" /> : <RefreshCw size={11} />} Fetch from API
+                </button>
+              </label>
+              <input
+                list={`models-${prov}`}
+                value={settings.models[prov]}
+                onChange={(e) => setModel(e.target.value)}
+                placeholder="model id"
+                className={cn(inputCls, "font-mono")}
+              />
+              <datalist id={`models-${prov}`}>
+                {models.map((m) => (
+                  <option key={m} value={m} />
+                ))}
+              </datalist>
+            </div>
+
+            <button
+              onClick={() => onChange({ provider: prov })}
+              disabled={settings.provider === prov}
+              className="mt-4 w-full rounded-xl bg-accent py-2.5 text-sm font-medium text-accent-fg transition hover:opacity-90 disabled:bg-surface disabled:text-muted"
+            >
+              {settings.provider === prov ? `${info.name} is the active provider` : `Use ${info.name}`}
+            </button>
+
+            <div className="mt-3 flex gap-2 rounded-xl bg-surface px-3 py-2.5 text-xs text-muted">
+              <ShieldCheck size={14} className="mt-0.5 shrink-0 text-ok" />
+              <span>
+                Requests go directly from your browser to the provider — there is no middle server. Keys are stored only on this device.
+              </span>
+            </div>
+            <Row title="Remember keys on this device" desc="Off = keys are kept only until you close the tab.">
+              <Toggle checked={settings.persistKeys} onChange={(v) => onChange({ persistKeys: v })} />
+            </Row>
+          </section>
+
+          <section>
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Behaviour</h3>
+            <label className="mb-1.5 flex items-center justify-between text-sm font-medium">
+              System prompt
+              <button onClick={() => onChange({ systemPrompt: DEFAULT_SYSTEM_PROMPT })} className="text-xs font-normal text-accent hover:underline">
+                Reset
+              </button>
+            </label>
+            <textarea
+              value={settings.systemPrompt}
+              onChange={(e) => onChange({ systemPrompt: e.target.value })}
+              rows={4}
+              className={cn(inputCls, "resize-y leading-relaxed")}
+            />
+            <Row title="Custom temperature" desc={settings.temperature === null ? "Using the model default" : `Temperature ${settings.temperature.toFixed(1)}`}>
+              <div className="flex items-center gap-3">
+                {settings.temperature !== null && (
+                  <input
+                    type="range"
+                    min={0}
+                    max={2}
+                    step={0.1}
+                    value={settings.temperature}
+                    onChange={(e) => onChange({ temperature: Number(e.target.value) })}
+                    className="w-32 accent-[var(--c-accent)]"
+                  />
+                )}
+                <Toggle checked={settings.temperature !== null} onChange={(v) => onChange({ temperature: v ? 0.7 : null })} />
+              </div>
+            </Row>
+            <Row title="Max output tokens" desc="Leave empty for the provider default (Anthropic: 8192)">
+              <input
+                type="number"
+                min={1}
+                value={settings.maxTokens ?? ""}
+                placeholder="auto"
+                onChange={(e) => onChange({ maxTokens: e.target.value ? Math.max(1, Number(e.target.value)) : null })}
+                className="w-28 rounded-xl border border-line bg-bg px-3 py-1.5 text-sm outline-none focus:border-accent"
+              />
+            </Row>
+          </section>
+
+          <section>
+            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">AI tools</h3>
+            <Row title="Enable tools" desc="Lets the AI list, read, write, edit & delete workspace files and run JavaScript.">
+              <Toggle checked={settings.toolsEnabled} onChange={(v) => onChange({ toolsEnabled: v })} />
+            </Row>
+            <Row title="Auto-approve tool calls" desc="Off = you confirm every action before it runs.">
+              <Toggle checked={settings.autoApprove} onChange={(v) => onChange({ autoApprove: v })} />
+            </Row>
+            <Row title="Max tool steps per message" desc="Safety limit on automatic tool loops.">
+              <input
+                type="number"
+                min={1}
+                max={50}
+                value={settings.maxToolSteps}
+                onChange={(e) => onChange({ maxToolSteps: Math.min(50, Math.max(1, Number(e.target.value) || 1)) })}
+                className="w-20 rounded-xl border border-line bg-bg px-3 py-1.5 text-sm outline-none focus:border-accent"
+              />
+            </Row>
+          </section>
+
+          <section>
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Data</h3>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={onExportAll} className="rounded-xl border border-line px-4 py-2 text-sm hover:bg-surface">
+                Export all chats (JSON)
+              </button>
+              <button
+                onClick={() => {
+                  if (confirm("Delete ALL conversations? This cannot be undone.")) onClearChats();
+                }}
+                className="rounded-xl border border-danger/40 px-4 py-2 text-sm text-danger hover:bg-danger/10"
+              >
+                Delete all chats
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+    </script>
+
+    <script type="text/plain" id="mod-sidebar">
+import { useMemo, useState } from "react";
+import { Check, Download, FolderOpen, MessageSquare, Moon, Pencil, Plus, Search, Settings as Cog, Sparkles, Sun, Trash2, X } from "lucide-react";
+import type { Chat } from "../types";
+import { cn } from "../utils/cn";
+
+interface Props {
+  chats: Chat[];
+  activeId: string | null;
+  theme: "dark" | "light";
+  open: boolean;
+  onClose: () => void;
+  onNew: () => void;
+  onSelect: (id: string) => void;
+  onDelete: (id: string) => void;
+  onRename: (id: string, title: string) => void;
+  onExport: (id: string) => void;
+  onSettings: () => void;
+  onWorkspace: () => void;
+  onToggleTheme: () => void;
+}
+
+function group(ts: number) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  const day = 86400000;
+  if (ts >= d.getTime()) return "Today";
+  if (ts >= d.getTime() - day) return "Yesterday";
+  if (ts >= d.getTime() - 7 * day) return "Previous 7 days";
+  return "Older";
+}
+
+export function Sidebar(p: Props) {
+  const [q, setQ] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [confirm, setConfirm] = useState<string | null>(null);
+
+  const groups = useMemo(() => {
+    const ql = q.trim().toLowerCase();
+    const list = p.chats
+      .filter((c) => !ql || c.title.toLowerCase().includes(ql) || c.messages.some((m) => !m.toolResult && m.content.toLowerCase().includes(ql)))
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+    const map = new Map<string, Chat[]>();
+    for (const c of list) {
+      const g = group(c.updatedAt);
+      map.set(g, [...(map.get(g) ?? []), c]);
+    }
+    return [...map.entries()];
+  }, [p.chats, q]);
+
+  return (
+    <>
+      {p.open && <div className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={p.onClose} />}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col border-r border-line bg-panel transition-transform md:static md:translate-x-0 md:transition-[margin]",
+          p.open ? "translate-x-0" : "-translate-x-full md:-ml-72"
+        )}
+      >
+        <div className="flex items-center justify-between px-4 pb-2 pt-4">
+          <div className="flex items-center gap-2 font-semibold tracking-tight">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-accent-fg">
+              <Sparkles size={15} />
+            </div>
+            Chat Studio
+          </div>
+          <button onClick={p.onClose} className="rounded-md p-1.5 text-muted hover:bg-hover md:hidden">
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="space-y-2 px-3 pb-2">
+          <button
+            onClick={p.onNew}
+            className="flex w-full items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 text-sm font-medium transition hover:bg-hover"
+          >
+            <Plus size={16} /> New chat
+          </button>
+          <div className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm focus-within:border-muted/60">
+            <Search size={14} className="text-muted" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search chats"
+              className="w-full bg-transparent outline-none placeholder:text-muted"
+            />
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-2 pb-2">
+          {groups.length === 0 && (
+            <div className="px-3 py-8 text-center text-sm text-muted">{q ? "No matching chats" : "No conversations yet"}</div>
+          )}
+          {groups.map(([name, items]) => (
+            <div key={name} className="mb-2">
+              <div className="px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider text-muted">{name}</div>
+              {items.map((c) => (
+                <div
+                  key={c.id}
+                  onClick={() => editing !== c.id && p.onSelect(c.id)}
+                  className={cn(
+                    "group flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm transition",
+                    c.id === p.activeId ? "bg-hover" : "hover:bg-surface"
+                  )}
+                >
+                  <MessageSquare size={14} className="shrink-0 text-muted" />
+                  {editing === c.id ? (
+                    <input
+                      autoFocus
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          p.onRename(c.id, draft.trim() || c.title);
+                          setEditing(null);
+                        }
+                        if (e.key === "Escape") setEditing(null);
+                      }}
+                      onBlur={() => setEditing(null)}
+                      className="min-w-0 flex-1 rounded bg-bg px-1 outline-none ring-1 ring-accent"
+                    />
+                  ) : (
+                    <span className="min-w-0 flex-1 truncate">{c.title}</span>
+                  )}
+                  {editing !== c.id && confirm === c.id ? (
+                    <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        title="Confirm delete"
+                        onClick={() => {
+                          p.onDelete(c.id);
+                          setConfirm(null);
+                        }}
+                        className="rounded p-1 text-danger hover:bg-bg"
+                      >
+                        <Check size={14} />
+                      </button>
+                      <button title="Cancel" onClick={() => setConfirm(null)} className="rounded p-1 text-muted hover:bg-bg">
+                        <X size={14} />
+                      </button>
+                    </div>
+                  ) : (
+                    editing !== c.id && (
+                      <div className="hidden items-center gap-0.5 group-hover:flex" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          title="Rename"
+                          onClick={() => {
+                            setEditing(c.id);
+                            setDraft(c.title);
+                          }}
+                          className="rounded p-1 text-muted hover:bg-bg hover:text-fg"
+                        >
+                          <Pencil size={13} />
+                        </button>
+                        <button title="Export as Markdown" onClick={() => p.onExport(c.id)} className="rounded p-1 text-muted hover:bg-bg hover:text-fg">
+                          <Download size={13} />
+                        </button>
+                        <button title="Delete" onClick={() => setConfirm(c.id)} className="rounded p-1 text-muted hover:bg-bg hover:text-danger">
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    )
+                  )}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        <div className="space-y-0.5 border-t border-line p-2">
+          <button onClick={p.onWorkspace} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted transition hover:bg-surface hover:text-fg">
+            <FolderOpen size={16} /> Workspace & files
+          </button>
+          <button onClick={p.onSettings} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted transition hover:bg-surface hover:text-fg">
+            <Cog size={16} /> Settings & API keys
+          </button>
+          <button onClick={p.onToggleTheme} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted transition hover:bg-surface hover:text-fg">
+            {p.theme === "dark" ? <Sun size={16} /> : <Moon size={16} />} {p.theme === "dark" ? "Light" : "Dark"} mode
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+}
+    </script>
+
+    <script type="text/plain" id="mod-composer">
+import { useEffect, useRef, useState } from "react";
+import { ArrowUp, FileText, Paperclip, Square, Wrench, X, FolderOpen } from "lucide-react";
+import type { Attachment } from "../types";
+import { readFileAsDataURL, uid } from "../lib/utils";
+import { toast } from "../lib/toast";
+import { cn } from "../utils/cn";
+
+interface Props {
+  busy: boolean;
+  toolsEnabled: boolean;
+  workspaceLabel: string;
+  onToggleTools: () => void;
+  onOpenWorkspace: () => void;
+  onSend: (text: string, attachments: Attachment[]) => boolean | void;
+  onStop: () => void;
+  prefill?: { text: string; nonce: number } | null;
+}
+
+const MAX_TEXT = 400_000;
+const MAX_IMG = 12 * 1024 * 1024;
+
+export function Composer({ busy, toolsEnabled, workspaceLabel, onToggleTools, onOpenWorkspace, onSend, onStop, prefill }: Props) {
+  const [text, setText] = useState("");
+  const [files, setFiles] = useState<Attachment[]>([]);
+  const [drag, setDrag] = useState(false);
+  const ta = useRef<HTMLTextAreaElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (prefill) {
+      setText(prefill.text);
+      ta.current?.focus();
+    }
+  }, [prefill]);
+
+  useEffect(() => {
+    const el = ta.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 240) + "px";
+  }, [text]);
+
+  const addFiles = async (list: FileList | File[]) => {
+    const out: Attachment[] = [];
+    for (const f of Array.from(list)) {
+      try {
+        if (f.type.startsWith("image/")) {
+          if (f.size > MAX_IMG) {
+            toast(`${f.name} is too large (max 12 MB)`, "error");
+            continue;
+          }
+          out.push({ id: uid(), name: f.name, kind: "image", mime: f.type, data: await readFileAsDataURL(f) });
+        } else {
+          if (f.size > MAX_TEXT) {
+            toast(`${f.name} is too large (max 400 KB for text files)`, "error");
+            continue;
+          }
+          const t = await f.text();
+          if (t.includes("\u0000")) {
+            toast(`${f.name} looks like a binary file and can't be attached`, "error");
+            continue;
+          }
+          out.push({ id: uid(), name: f.name, kind: "text", mime: f.type || "text/plain", data: t });
+        }
+      } catch {
+        toast(`Could not read ${f.name}`, "error");
+      }
+    }
+    if (out.length) setFiles((p) => [...p, ...out]);
+  };
+
+  const submit = () => {
+    if (busy) return;
+    if (!text.trim() && files.length === 0) return;
+    if (onSend(text.trim(), files) === false) return;
+    setText("");
+    setFiles([]);
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 pb-4">
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDrag(true);
+        }}
+        onDragLeave={() => setDrag(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDrag(false);
+          if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+        }}
+        className={cn(
+          "rounded-3xl border bg-panel p-2 shadow-lg shadow-black/10 transition",
+          drag ? "border-accent ring-2 ring-accent/30" : "border-line focus-within:border-muted/60"
+        )}
+      >
+        {files.length > 0 && (
+          <div className="flex flex-wrap gap-2 px-2 pb-2 pt-1">
+            {files.map((f) => (
+              <div key={f.id} className="group relative flex items-center gap-2 rounded-xl border border-line bg-surface p-1.5 pr-3 text-xs">
+                {f.kind === "image" ? (
+                  <img src={f.data} alt="" className="h-10 w-10 rounded-lg object-cover" />
+                ) : (
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-panel">
+                    <FileText size={16} className="text-accent" />
+                  </div>
+                )}
+                <span className="max-w-[140px] truncate">{f.name}</span>
+                <button
+                  onClick={() => setFiles((p) => p.filter((x) => x.id !== f.id))}
+                  className="absolute -right-1.5 -top-1.5 rounded-full border border-line bg-panel p-0.5 text-muted hover:text-fg"
+                >
+                  <X size={11} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        <textarea
+          ref={ta}
+          value={text}
+          rows={1}
+          placeholder="Message your AI…  (Shift+Enter for a new line)"
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+          onPaste={(e) => {
+            const fl = Array.from(e.clipboardData.files);
+            if (fl.length) {
+              e.preventDefault();
+              addFiles(fl);
+            }
+          }}
+          className="max-h-60 w-full resize-none bg-transparent px-3 py-2 text-[0.95rem] leading-relaxed outline-none placeholder:text-muted"
+        />
+        <div className="flex items-center justify-between px-1 pt-1">
+          <div className="flex items-center gap-1">
+            <input
+              ref={input}
+              type="file"
+              multiple
+              hidden
+              onChange={(e) => {
+                if (e.target.files) addFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <button
+              onClick={() => input.current?.click()}
+              title="Attach images or text/code files"
+              className="rounded-full p-2 text-muted transition hover:bg-hover hover:text-fg"
+            >
+              <Paperclip size={18} />
+            </button>
+            <button
+              onClick={onToggleTools}
+              title="Let the AI read/write files and run code"
+              className={cn(
+                "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition",
+                toolsEnabled ? "border-accent/50 bg-accent/10 text-accent" : "border-line text-muted hover:bg-hover"
+              )}
+            >
+              <Wrench size={13} /> Tools {toolsEnabled ? "on" : "off"}
+            </button>
+            {toolsEnabled && (
+              <button
+                onClick={onOpenWorkspace}
+                title="Open workspace"
+                className="hidden items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-xs text-muted transition hover:bg-hover hover:text-fg sm:flex"
+              >
+                <FolderOpen size={13} /> <span className="max-w-[120px] truncate">{workspaceLabel}</span>
+              </button>
+            )}
+          </div>
+          {busy ? (
+            <button
+              onClick={onStop}
+              title="Stop generating"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-fg text-bg transition hover:opacity-80"
+            >
+              <Square size={14} fill="currentColor" />
+            </button>
+          ) : (
+            <button
+              onClick={submit}
+              disabled={!text.trim() && files.length === 0}
+              title="Send"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-accent-fg transition hover:opacity-90 disabled:opacity-30"
+            >
+              <ArrowUp size={18} />
+            </button>
+          )}
+        </div>
+      </div>
+      <p className="mt-2 text-center text-[11px] text-muted">
+        Keys & chats stay in your browser. AI can make mistakes — review generated code before running it.
+      </p>
+    </div>
+  );
+}
+    </script>
+
+    <script type="text/plain" id="mod-app">
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowDown, FolderOpen, KeyRound, Menu, PanelRight, Sparkles, X, Eye } from "lucide-react";
+import type { Attachment, Chat, Message, Settings, ToolRun } from "./types";
+import { Sidebar } from "./components/Sidebar";
+import { Composer } from "./components/Composer";
+import { MessageView } from "./components/MessageView";
+import { SettingsModal } from "./components/SettingsModal";
+import { ModelPicker } from "./components/ModelPicker";
+import { PreviewPanel } from "./components/PreviewPanel";
+import { WorkspacePanel } from "./components/WorkspacePanel";
+import { Toaster } from "./components/Toaster";
+import { ActionsContext, type Actions, type PreviewRequest } from "./lib/context";
+import { idbGet, idbSet } from "./lib/db";
+import { PROVIDERS, baseUrlFor, loadSettings, saveSettings } from "./lib/settings";
+import { streamChat } from "./lib/providers";
+import { buildToolPrompt, cleanContent, executeTool, parseSegments, type ToolSegment } from "./lib/tools";
+import { workspace } from "./lib/workspace";
+import { downloadFile, uid } from "./lib/utils";
+import { toast } from "./lib/toast";
+import { cn } from "./utils/cn";
+
+const SUGGESTIONS = [
+  { icon: "🌐", title: "Build a landing page", text: "Build a beautiful responsive landing page for a specialty coffee shop using index.html, style.css and script.js, and save it to the workspace." },
+  { icon: "🎮", title: "Make a small game", text: "Create a playable Snake game in a single HTML file with a score counter and restart button, and save it to the workspace." },
+  { icon: "🐍", title: "Write a Python script", text: "Write a Python script that organizes files in a folder by extension. Explain how it works and how to run it." },
+  { icon: "🧠", title: "Explain a concept", text: "Explain how transformers and attention work in LLMs, using an analogy and a short code example." },
+];
+
+function titleFrom(text: string, attachments: Attachment[]) {
+  const t = (text || attachments[0]?.name || "New chat").replace(/\s+/g, " ").trim();
+  return t.length > 48 ? t.slice(0, 46) + "…" : t;
+}
+
+function chatToMarkdown(chat: Chat) {
+  const parts = [`# ${chat.title}\n`];
+  for (const m of chat.messages) {
+    if (m.toolResult) continue;
+    parts.push(`## ${m.role === "user" ? "You" : "Assistant"}\n\n${m.content}\n`);
+  }
+  return parts.join("\n");
+}
+
+export default function App() {
+  const [settings, setSettings] = useState<Settings>(loadSettings);
+  const [chats, setChats] = useState<Chat[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 768);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [panel, setPanel] = useState<{ open: boolean; tab: "preview" | "files" }>({ open: false, tab: "files" });
+  const [preview, setPreview] = useState<PreviewRequest | null>(null);
+  const [file, setFile] = useState<string | null>(null);
+  const [showJump, setShowJump] = useState(false);
+
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+  const chatsRef = useRef(chats);
+  chatsRef.current = chats;
+  const abortRef = useRef<AbortController | null>(null);
+  const approvalRef = useRef<((ok: boolean) => void) | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const stick = useRef(true);
+
+  const wsVersion = useSyncExternalStore(workspace.subscribe, workspace.getSnapshot);
+  void wsVersion;
+
+  useEffect(() => {
+    saveSettings(settings);
+    document.documentElement.classList.toggle("light", settings.theme === "light");
+  }, [settings]);
+
+  useEffect(() => {
+    workspace.init();
+    idbGet<Chat[]>("chats").then((c) => {
+      const list = (c ?? []).map((ch) => ({
+        ...ch,
+        messages: ch.messages.map((m) =>
+          m.toolRuns ? { ...m, toolRuns: m.toolRuns.map((r) => (["running", "queued", "pending"].includes(r.status) ? { ...r, status: "error" as const, result: "Interrupted" } : r)) } : m
+        ),
+      }));
+      setChats(list);
+      setLoaded(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    const t = setTimeout(() => idbSet("chats", chats), 500);
+    return () => clearTimeout(t);
+  }, [chats, loaded]);
+
+  const patchSettings = useCallback((patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch })), []);
+
+  const active = useMemo(() => chats.find((c) => c.id === activeId) ?? null, [chats, activeId]);
+  const messages = active?.messages ?? [];
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    if (messages.length === 0) el.scrollTop = 0;
+    else if (stick.current) el.scrollTop = el.scrollHeight;
+  }, [messages, activeId]);
+
+  useEffect(() => {
+    stick.current = true;
+    setShowJump(false);
+  }, [activeId]);
+
+  const onScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const near = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    stick.current = near;
+    setShowJump(!near);
+  };
+
+  const setMessages = useCallback((chatId: string, msgs: Message[]) => {
+    setChats((prev) => prev.map((c) => (c.id === chatId ? { ...c, messages: msgs, updatedAt: Date.now() } : c)));
+  }, []);
+
+  const ensureKey = useCallback(() => {
+    const s = settingsRef.current;
+    if (PROVIDERS[s.provider].needsKey && !s.keys[s.provider]) {
+      toast(`Add your ${PROVIDERS[s.provider].name} API key first`, "error");
+      setSettingsOpen(true);
+      return false;
+    }
+    if (!s.models[s.provider]) {
+      toast("Choose a model first", "error");
+      setSettingsOpen(true);
+      return false;
+    }
+    return true;
+  }, []);
+
+  const generate = useCallback(
+    async (chatId: string, history: Message[]) => {
+      const s = settingsRef.current;
+      const provider = s.provider;
+      const model = s.models[provider];
+      const ac = new AbortController();
+      abortRef.current = ac;
+      setBusy(true);
+      let msgs = history;
+      setMessages(chatId, msgs);
+
+      try {
+        for (let step = 0; step < Math.max(1, s.maxToolSteps); step++) {
+          const live = settingsRef.current;
+          const system = [live.systemPrompt.trim(), live.toolsEnabled ? buildToolPrompt() : ""].filter(Boolean).join("\n\n");
+          const base: Message = { id: uid(), role: "assistant", content: "", createdAt: Date.now(), model, provider };
+          let content = "";
+          let raf = 0;
+          const flush = () => {
+            raf = 0;
+            setMessages(chatId, [...msgs, { ...base, content }]);
+          };
+          flush();
+
+          let error: string | undefined;
+          let stopped = false;
+          try {
+            await streamChat({
+              provider,
+              apiKey: live.keys[provider],
+              model,
+              baseUrl: baseUrlFor(live, provider),
+              system,
+              messages: msgs,
+              temperature: live.temperature,
+              maxTokens: live.maxTokens,
+              signal: ac.signal,
+              onDelta: (d) => {
+                content += d;
+                if (!raf) raf = requestAnimationFrame(flush);
+              },
+            });
+          } catch (e) {
+            if (ac.signal.aborted) stopped = true;
+            else error = (e as Error).message || "Request failed";
+          }
+          if (raf) cancelAnimationFrame(raf);
+          content = live.toolsEnabled ? cleanContent(content) : content;
+          if (!content.trim() && !error && !stopped) error = "The model returned an empty response.";
+
+          let final: Message = { ...base, content, error, stopped: stopped || undefined };
+          const calls: ToolSegment[] = live.toolsEnabled && !error && !stopped
+            ? (parseSegments(content).filter((x) => x.type === "tool" && x.complete) as ToolSegment[])
+            : [];
+
+          if (calls.length === 0) {
+            msgs = [...msgs, final];
+            setMessages(chatId, msgs);
+            break;
+          }
+
+          const prior = msgs;
+          const runs: ToolRun[] = calls.map((c) => ({ name: c.name, path: c.attrs.path, status: "queued" }));
+          const sync = () => {
+            final = { ...final, toolRuns: [...runs] };
+            msgs = [...prior, final];
+            setMessages(chatId, msgs);
+          };
+          sync();
+
+          const results: string[] = [];
+          let aborted = false;
+          for (let i = 0; i < calls.length; i++) {
+            const c = calls[i];
+            if (ac.signal.aborted) {
+              aborted = true;
+              runs[i] = { ...runs[i], status: "denied", result: "Cancelled" };
+              results.push(`<tool_result name="${c.name}" status="cancelled">Cancelled by user</tool_result>`);
+              continue;
+            }
+            let allowed = true;
+            if (!settingsRef.current.autoApprove) {
+              runs[i] = { ...runs[i], status: "pending" };
+              sync();
+              allowed = await new Promise<boolean>((res) => {
+                approvalRef.current = res;
+              });
+              approvalRef.current = null;
+              if (ac.signal.aborted) allowed = false;
+            }
+            const pathAttr = c.attrs.path ? ` path="${c.attrs.path}"` : "";
+            if (!allowed) {
+              runs[i] = { ...runs[i], status: "denied", result: "Denied by user" };
+              results.push(`<tool_result name="${c.name}"${pathAttr} status="denied">The user denied this action.</tool_result>`);
+              sync();
+              continue;
+            }
+            runs[i] = { ...runs[i], status: "running" };
+            sync();
+            const r = await executeTool(c);
+            runs[i] = { ...runs[i], status: r.ok ? "done" : "error", result: r.output };
+            results.push(`<tool_result name="${c.name}"${pathAttr} status="${r.ok ? "ok" : "error"}">\n${r.output}\n</tool_result>`);
+            sync();
+          }
+
+          if (aborted || ac.signal.aborted) {
+            final = { ...final, stopped: true };
+            sync();
+            break;
+          }
+
+          msgs = [
+            ...msgs,
+            { id: uid(), role: "user", content: results.join("\n\n"), toolResult: true, createdAt: Date.now() },
+          ];
+          setMessages(chatId, msgs);
+          if (step === Math.max(1, s.maxToolSteps) - 1) toast("Reached the tool-step limit — send a message to continue", "error");
+        }
+      } finally {
+        setBusy(false);
+        abortRef.current = null;
+        approvalRef.current = null;
+      }
+    },
+    [setMessages]
+  );
+
+  const stop = useCallback(() => {
+    abortRef.current?.abort();
+    approvalRef.current?.(false);
+  }, []);
+
+  const send = useCallback(
+    (text: string, attachments: Attachment[]) => {
+      if (!ensureKey()) return false;
+      let chat = chatsRef.current.find((c) => c.id === activeId);
+      if (!chat) {
+        chat = { id: uid(), title: titleFrom(text, attachments), messages: [], createdAt: Date.now(), updatedAt: Date.now() };
+        setChats((prev) => [chat!, ...prev]);
+        setActiveId(chat.id);
+      } else if (chat.messages.length === 0) {
+        const id = chat.id;
+        const title = titleFrom(text, attachments);
+        setChats((prev) => prev.map((c) => (c.id === id ? { ...c, title } : c)));
+      }
+      stick.current = true;
+      const userMsg: Message = { id: uid(), role: "user", content: text, attachments: attachments.length ? attachments : undefined, createdAt: Date.now() };
+      generate(chat.id, [...chat.messages, userMsg]);
+      return true;
+    },
+    [activeId, ensureKey, generate]
+  );
+
+  const regenerate = useCallback(
+    (msgId: string) => {
+      if (!active || busy || !ensureKey()) return;
+      const i = active.messages.findIndex((m) => m.id === msgId);
+      if (i < 0) return;
+      let j = i;
+      while (j >= 0 && !(active.messages[j].role === "user" && !active.messages[j].toolResult)) j--;
+      if (j < 0) return;
+      generate(active.id, active.messages.slice(0, j + 1));
+    },
+    [active, busy, ensureKey, generate]
+  );
+
+  const editMessage = useCallback(
+    (msgId: string, text: string) => {
+      if (!active || busy || !ensureKey()) return;
+      const i = active.messages.findIndex((m) => m.id === msgId);
+      if (i < 0) return;
+      generate(active.id, [...active.messages.slice(0, i), { ...active.messages[i], content: text }]);
+    },
+    [active, busy, ensureKey, generate]
+  );
+
+  const newChat = () => {
+    if (busy) stop();
+    setActiveId(null);
+    if (window.innerWidth < 768) setSidebarOpen(false);
+  };
+
+  const exportChat = (id: string) => {
+    const c = chats.find((x) => x.id === id);
+    if (c) downloadFile(`${c.title.replace(/[^\w\- ]+/g, "").trim() || "chat"}.md`, chatToMarkdown(c), "text/markdown");
+  };
+
+  const actions: Actions = useMemo(
+    () => ({
+      openPreview: (p) => {
+        setPreview(p);
+        setPanel({ open: true, tab: "preview" });
+      },
+      openWorkspaceFile: (path) => {
+        setFile(path);
+        setPanel({ open: true, tab: "files" });
+      },
+      saveToWorkspace: async (name, content) => {
+        try {
+          if ((await workspace.exists(name)) && !confirm(`${name} already exists in the workspace. Overwrite it?`)) return;
+          await workspace.writeFile(name, content);
+          toast(`Saved to workspace: ${name}`);
+          setFile(null);
+          setPanel({ open: true, tab: "files" });
+        } catch (e) {
+          toast((e as Error).message, "error");
+        }
+      },
+      resolveApproval: (ok) => approvalRef.current?.(ok),
+    }),
+    []
+  );
+
+  const workspaceLabel = workspace.kind === "local" ? workspace.dirName : "Workspace";
+  const hasKey = !PROVIDERS[settings.provider].needsKey || !!settings.keys[settings.provider];
+  const lastId = messages[messages.length - 1]?.id;
+  const tab = panel.tab === "preview" && !preview ? "files" : panel.tab;
+
+  if (!loaded) return <div className="h-full bg-bg" />;
+
+  return (
+    <ActionsContext.Provider value={actions}>
+      <div className="flex h-dvh w-full overflow-hidden bg-bg text-fg">
+        <Sidebar
+          chats={chats}
+          activeId={activeId}
+          theme={settings.theme}
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          onNew={newChat}
+          onSelect={(id) => {
+            if (busy) stop();
+            setActiveId(id);
+            if (window.innerWidth < 768) setSidebarOpen(false);
+          }}
+          onDelete={(id) => {
+            if (busy && id === activeId) stop();
+            setChats((p) => p.filter((c) => c.id !== id));
+            if (id === activeId) setActiveId(null);
+          }}
+          onRename={(id, title) => setChats((p) => p.map((c) => (c.id === id ? { ...c, title } : c)))}
+          onExport={exportChat}
+          onSettings={() => setSettingsOpen(true)}
+          onWorkspace={() => {
+            setFile(null);
+            setPanel({ open: true, tab: "files" });
+            if (window.innerWidth < 768) setSidebarOpen(false);
+          }}
+          onToggleTheme={() => patchSettings({ theme: settings.theme === "dark" ? "light" : "dark" })}
+        />
+
+        <main className="relative flex min-w-0 flex-1 flex-col">
+          <header className="flex items-center justify-between gap-2 px-3 py-2.5">
+            <div className="flex min-w-0 items-center gap-1">
+              <button onClick={() => setSidebarOpen((o) => !o)} className="rounded-lg p-2 text-muted hover:bg-surface hover:text-fg" title="Toggle sidebar">
+                <Menu size={18} />
+              </button>
+              <ModelPicker settings={settings} onChange={patchSettings} onOpenSettings={() => setSettingsOpen(true)} />
+            </div>
+            <div className="flex items-center gap-1">
+              {!hasKey && (
+                <button
+                  onClick={() => setSettingsOpen(true)}
+                  className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-fg hover:opacity-90"
+                >
+                  <KeyRound size={13} /> Add API key
+                </button>
+              )}
+              {preview && (
+                <button
+                  onClick={() => setPanel({ open: !(panel.open && tab === "preview"), tab: "preview" })}
+                  className={cn("rounded-lg p-2 hover:bg-surface", panel.open && tab === "preview" ? "text-accent" : "text-muted hover:text-fg")}
+                  title="Preview"
+                >
+                  <Eye size={18} />
+                </button>
+              )}
+              <button
+                onClick={() => setPanel((p) => ({ open: !(p.open && tab === "files"), tab: "files" }))}
+                className={cn("rounded-lg p-2 hover:bg-surface", panel.open && tab === "files" ? "text-accent" : "text-muted hover:text-fg")}
+                title="Workspace files"
+              >
+                <PanelRight size={18} />
+              </button>
+            </div>
+          </header>
+
+          <div ref={scrollRef} onScroll={onScroll} className="relative flex-1 overflow-y-auto">
+            {messages.length === 0 ? (
+              <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center px-4 pb-10 pt-6 text-center">
+                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-accent-fg shadow-lg shadow-accent/20">
+                  <Sparkles size={26} />
+                </div>
+                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">How can I help today?</h1>
+                <p className="mt-3 max-w-lg text-muted">
+                  Chat with {PROVIDERS[settings.provider].name}'s <span className="font-medium text-fg">{settings.models[settings.provider]}</span>. I can write code,
+                  preview it live, and save files straight into your workspace or a local folder.
+                </p>
+                {!hasKey && (
+                  <button
+                    onClick={() => setSettingsOpen(true)}
+                    className="mt-6 flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-medium text-accent-fg shadow-lg shadow-accent/20 transition hover:opacity-90"
+                  >
+                    <KeyRound size={16} /> Add your API key to start
+                  </button>
+                )}
+                <div className="mt-8 grid w-full gap-3 sm:grid-cols-2">
+                  {SUGGESTIONS.map((s) => (
+                    <button
+                      key={s.title}
+                      onClick={() => send(s.text, [])}
+                      className="rounded-2xl border border-line bg-panel p-4 text-left transition hover:border-accent/50 hover:bg-surface"
+                    >
+                      <div className="mb-1 text-lg">{s.icon}</div>
+                      <div className="text-sm font-medium">{s.title}</div>
+                      <div className="mt-0.5 line-clamp-2 text-xs text-muted">{s.text}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="pb-6 pt-2">
+                {messages.map((m) => (
+                  <MessageView
+                    key={m.id}
+                    message={m}
+                    streaming={busy && m.id === lastId && m.role === "assistant"}
+                    busy={busy}
+                    onEdit={editMessage}
+                    onRegenerate={regenerate}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {showJump && (
+            <button
+              onClick={() => {
+                const el = scrollRef.current;
+                if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+              }}
+              className="absolute bottom-40 left-1/2 z-10 -translate-x-1/2 rounded-full border border-line bg-surface p-2 shadow-lg hover:bg-hover"
+            >
+              <ArrowDown size={16} />
+            </button>
+          )}
+
+          <Composer
+            busy={busy}
+            toolsEnabled={settings.toolsEnabled}
+            workspaceLabel={workspaceLabel}
+            onToggleTools={() => patchSettings({ toolsEnabled: !settings.toolsEnabled })}
+            onOpenWorkspace={() => {
+              setFile(null);
+              setPanel({ open: true, tab: "files" });
+            }}
+            onSend={send}
+            onStop={stop}
+          />
+        </main>
+
+        {panel.open && (
+          <aside className="fixed inset-0 z-40 flex flex-col bg-panel md:static md:z-auto md:w-[48%] md:min-w-[400px] md:max-w-[860px] md:border-l md:border-line">
+            <div className="flex items-center justify-between border-b border-line px-2 py-2">
+              <div className="flex gap-1">
+                {preview && (
+                  <button
+                    onClick={() => setPanel({ open: true, tab: "preview" })}
+                    className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm", tab === "preview" ? "bg-hover font-medium" : "text-muted hover:bg-surface")}
+                  >
+                    <Eye size={14} /> Preview
+                  </button>
+                )}
+                <button
+                  onClick={() => setPanel({ open: true, tab: "files" })}
+                  className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm", tab === "files" ? "bg-hover font-medium" : "text-muted hover:bg-surface")}
+                >
+                  <FolderOpen size={14} /> Files
+                  {workspace.files.length > 0 && <span className="rounded-full bg-surface px-1.5 text-[11px] text-muted">{workspace.files.length}</span>}
+                </button>
+              </div>
+              <button onClick={() => setPanel((p) => ({ ...p, open: false }))} className="rounded-lg p-2 text-muted hover:bg-hover hover:text-fg">
+                <X size={16} />
+              </button>
+            </div>
+            <div className="min-h-0 flex-1">
+              {tab === "preview" && preview ? <PreviewPanel preview={preview} /> : <WorkspacePanel file={file} onSelect={setFile} />}
+            </div>
+          </aside>
+        )}
+
+        {settingsOpen && (
+          <SettingsModal
+            settings={settings}
+            onChange={patchSettings}
+            onClose={() => setSettingsOpen(false)}
+            onClearChats={() => {
+              setChats([]);
+              setActiveId(null);
+              toast("All chats deleted");
+            }}
+            onExportAll={() => downloadFile("ai-chats.json", JSON.stringify(chats, null, 2), "application/json")}
+          />
+        )}
+        <Toaster />
+      </div>
+    </ActionsContext.Provider>
+  );
+}
+    </script>
+
+    <script type="text/plain" id="mod-main">
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
+    </script>
+  </body>
+</html>
